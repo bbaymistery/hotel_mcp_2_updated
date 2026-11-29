@@ -1,0 +1,118 @@
+// =====================================================================
+//  GLOBAL settings.json — yorumlu yedek kopya
+//  Gerçek dosya: C:\Users\User\.claude\settings.json  (yorumsuz!)
+//
+//  DİKKAT: JSON yorum desteklemez. Bu dosyayı oraya kopyalarsan
+//  önce tüm // satırlarını sil, yoksa Claude Code ayarları okuyamaz.
+//
+//  CLAUDE.md  = tavsiye (Claude okur, unutabilir)
+//  settings.json = zorunlu (Claude Code programı uygular)
+// =====================================================================
+{
+  "permissions": {
+
+    // ---------------------------------------------------------------
+    // ALLOW = sormadan çalıştır
+    // Sadece HİÇBİR ŞEYİ DEĞİŞTİRMEYEN komutlar: okur veya kontrol eder.
+    // Listede olmayan her komut yine izin sorar.
+    // ---------------------------------------------------------------
+    "allow": [
+      "Bash(git status)",          // hangi dosyalar değişti — sadece okur
+      "Bash(git diff:*)",          // değişikliklerin içeriği — sadece okur
+      "Bash(git log:*)",           // commit geçmişi — sadece okur
+      "Bash(npm test)",            // testleri çalıştırır, dosya yazmaz
+      "Bash(npm run test:*)",      // test:unit, test:watch gibi varyasyonlar
+      "Bash(npm run lint:*)",      // lint kontrolü
+      "Bash(npx tsc --noEmit:*)"   // TypeScript tip kontrolü, dosya üretmez
+      // YAZMA: "Bash(node:*)" veya "Bash(python:*)"
+      //        -> "her kodu sormadan çalıştır" demek olur
+    ],
+
+    // ---------------------------------------------------------------
+    // ASK = her seferinde onay penceresi çıkar
+    // Tehlikeli komutlar ENGELLENMEZ ama Claude kendi başına çalıştıramaz:
+    //   - sen "yap" dediysen -> pencerede Evet
+    //   - Claude kendi denediyse -> pencerede Hayır
+    // CLAUDE.md'deki "never on your own initiative, only when I ask" kuralının zorunlu hali.
+    // Diğer yazılışları (rm -r -f, git push -f, Remove-Item -Recurse -Force ...)
+    // block-dangerous.mjs hook'u yakalayıp aynı pencereyi çıkarır.
+    // ---------------------------------------------------------------
+    "ask": [
+      "Bash(git push:*)",          // her push (force dahil) — Render/Netlify deploy tetikleyebilir
+      "Bash(git reset --hard:*)",  // commit edilmemiş işi siler
+      "Bash(rm -rf:*)",            // klasörü sormadan siler, geri dönüşü yok
+      "Bash(rm -fr:*)"             // aynısının farklı yazılışı
+    ],
+
+    // ---------------------------------------------------------------
+    // DENY = asla yapma, sorma bile (her şeyi ezer, en güçlü kural)
+    // Sadece gizli bilgiler: .env'de ne yazdığını zaten biliyorsun,
+    // Claude'un okumasına hiç gerek yok. CLAUDE.md'deki "Never print secrets" kuralının zorunlu hali.
+    // DİKKAT: buraya bir komut yazarsan hook'un "sor" kararını da ezer -> tamamen kapanır.
+    // ---------------------------------------------------------------
+    "deny": [
+      "Read(**/.env)",             // her klasördeki .env — DB şifresi, API anahtarları
+      "Read(**/.env.*)"            // .env.local, .env.production (.env.example da engellenir, zararsız)
+    ]
+  },
+
+  // ---------------------------------------------------------------
+  // HOOKS = belirli anlarda otomatik çalışan scriptler
+  // Script dosyaları: C:\Users\User\.claude\hooks\  (yedek: bu klasördeki hooks\)
+  // Global hook'lar proje hook'larıyla BİRLEŞİR, ikisi de çalışır.
+  // Global'e sadece kişisel ve her projede aynı olan hook'lar konur.
+  // Prettier / "bitti deyince test" gibi projeye bağlı hook'lar
+  // her projenin kendi .claude\settings.json dosyasına gider.
+  // ---------------------------------------------------------------
+  "hooks": {
+
+    // PreToolUse = Claude bir araç kullanmadan ÖNCE çalışır.
+    // matcher "Bash|PowerShell" = sadece terminal komutlarında.
+    // block-dangerous.mjs komutu okur; tehlikeliyse "ask" döndürür -> onay penceresi
+    // (sebebiyle birlikte). ask listesinin kaçırdığı yazılışları da yakalar:
+    //   rm -rf / -fr / -r -f / -Rf, Remove-Item -Recurse -Force, rd /s /q,
+    //   git push --force / -f / --force-with-lease, git reset --hard, git clean -f,
+    //   prisma migrate reset, DROP DATABASE, curl | bash, irm | iex
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          { "type": "command", "command": "node \"C:/Users/User/.claude/hooks/block-dangerous.mjs\"" }
+        ]
+      }
+    ],
+
+    // Notification = Claude seni beklediğinde çalışır
+    // (izin istiyor veya bir süredir cevap bekliyor).
+    // notify.ps1 ekranın sağ altında Windows bildirimi gösterir.
+    "Notification": [
+      {
+        "hooks": [
+          { "type": "command", "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"C:/Users/User/.claude/hooks/notify.ps1\"" }
+        ]
+      }
+    ]
+  },
+
+  // ---------------------------------------------------------------
+  // STATUS LINE = ekranın en altındaki bilgi satırı
+  // statusline.mjs her güncellemede şunu yazar:
+  //   Opus 5.5 │ hootel-booking-mcp-server-wt-webhook │ ⎇ agent/webhook │ $0.83
+  //   model    │ klasör (hangi worktree)              │ git branch      │ maliyet (0 ise gizli)
+  // Görünmezse: klasör "trusted" olmalı, Claude Code'u yeniden aç.
+  // ---------------------------------------------------------------
+  "statusLine": {
+    "type": "command",
+    "command": "node \"C:/Users/User/.claude/hooks/statusline.mjs\""
+  },
+
+  // Claude Code en son sürüme otomatik güncellenir
+  "autoUpdatesChannel": "latest",
+
+  // Terminal görünümü
+  "theme": "dark"
+
+  // İleride eklenebilecekler (araştırıldı, 29.11.2026):
+  //   "model"      -> gerek yok; sadece başlangıç seçimi, /model ile değişir
+  //   Prettier / test hook'ları -> global DEĞİL, her projenin kendi ayarına
+}

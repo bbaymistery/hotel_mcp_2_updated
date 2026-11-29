@@ -1,0 +1,18 @@
+GLOBAL CLAUDE DOSYALARI — gerçek yerleri ve bu klasördeki yedekleri
+====================================================================
+
+Kurallar (CLAUDE.md)
+  Gerçek : C:\Users\User\.claude\CLAUDE.md
+  Yedek  : .@global_eklentiler_is_done\CLAUDE.md
+
+Ayarlar (settings.json) — izinler, hook'lar, status line
+  Gerçek : C:\Users\User\.claude\settings.json          (yorumsuz, geçerli JSON)
+  Yedek  : .@global_eklentiler_is_done\settings.jsonc    (yorumlu açıklamalı kopya)
+
+Hook script'leri
+  Gerçek : C:\Users\User\.claude\hooks\block-dangerous.mjs   -> tehlikeli komut engelleyici (PreToolUse)
+  Gerçek : C:\Users\User\.claude\hooks\notify.ps1            -> Windows bildirimi (Notification)
+  Gerçek : C:\Users\User\.claude\hooks\statusline.mjs        -> alttaki bilgi satırı (statusLine)
+  Yedek  : .@global_eklentiler_is_done\hooks\
+
+Not: Bir dosyayı değiştirirsen diğerini de güncelle, yoksa ikisi birbirinden farklılaşır.

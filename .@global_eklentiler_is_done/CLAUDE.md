@@ -10,7 +10,7 @@
 ## Scope & Safety
 - Keep changes strictly scoped to the requested task; do not refactor unrelated code.
 - Do not fix unrelated failing tests unless asked; note them separately.
-- Ask before destructive actions: deleting files, `git reset --hard`, force push, DB migrations.
+- Never run destructive commands on your own initiative (force push, `git reset --hard`, `rm -rf`, deleting files, DB reset or migrations). Run them only when I explicitly ask; I will still confirm in the permission prompt.
 - Never print, log or commit secrets (`.env`, API keys, tokens).
 - Clean up any temporary test scripts or one-off data files before finishing.
 
