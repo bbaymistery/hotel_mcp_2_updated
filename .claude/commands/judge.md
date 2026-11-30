@@ -1,7 +1,7 @@
 ---
 description: Cross-vendor review (judge models) of the current branch: Claude code-reviewer + Codex
 argument-hint: "[base-branch, default main]"
-allowed-tools: Bash, Read, Grep, Glob, Task
+allowed-tools: Bash, Read, Grep, Glob, Agent
 ---
 
 Run a multi-vendor review of the current branch. Base branch: `$ARGUMENTS` (if empty, use `main`).
