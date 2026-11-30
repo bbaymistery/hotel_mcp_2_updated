@@ -31,3 +31,20 @@ export const BookRoomInputSchema = z
   });
 
 export type BookRoomInput = z.infer<typeof BookRoomInputSchema>;
+
+export const ListBookingsQuerySchema = z.object({
+  limit: z.coerce
+    .number({ invalid_type_error: 'limit must be a number' })
+    .int('limit must be an integer')
+    .min(1, 'limit must be at least 1')
+    .max(100, 'limit must be at most 100')
+    .default(20),
+  offset: z.coerce
+    .number({ invalid_type_error: 'offset must be a number' })
+    .int('offset must be an integer')
+    .min(0, 'offset must be at least 0')
+    .max(1_000_000, 'offset must be at most 1000000')
+    .default(0)
+});
+
+export type ListBookingsQuery = z.infer<typeof ListBookingsQuerySchema>;

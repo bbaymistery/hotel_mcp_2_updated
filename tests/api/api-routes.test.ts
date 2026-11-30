@@ -231,4 +231,90 @@ describe('Express REST API Endpoints Integration Tests', () => {
     const res = await fetch(`${baseUrl}/api/bookings/bkg_non_existent_999`);
     expect(res.status).toBe(404);
   });
+
+  describe('GET /api/bookings pagination', () => {
+    type ListResponse = {
+      total: number;
+      limit: number;
+      offset: number;
+      bookings: Array<{ booking_id: string; created_at: string }>;
+    };
+
+    const listBookings = async (query: string): Promise<{ status: number; data: ListResponse }> => {
+      const res = await fetch(`${baseUrl}/api/bookings${query}`);
+      return { status: res.status, data: (await res.json()) as ListResponse };
+    };
+
+    beforeAll(async () => {
+      // Guarantee at least 3 bookings (non-overlapping nights in the cleaned 2029-08 range)
+      const nights = [
+        ['2029-08-15', '2029-08-16'],
+        ['2029-08-16', '2029-08-17'],
+        ['2029-08-17', '2029-08-18'],
+      ] as const;
+      for (const [check_in, check_out] of nights) {
+        const res = await fetch(`${baseUrl}/api/bookings`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            room_id: 'room_deluxe_101',
+            customer_name: 'Pagination Tester',
+            customer_email: 'pagination.tester@example.com',
+            check_in,
+            check_out,
+            guests: 1,
+            idempotency_key: `pagination_${check_in}_${Date.now()}`,
+          }),
+        });
+        expect(res.status).toBe(201);
+      }
+    });
+
+    it('uses default limit 20 and offset 0, and total is the DB-wide count', async () => {
+      const { status, data } = await listBookings('');
+      expect(status).toBe(200);
+      expect(data.limit).toBe(20);
+      expect(data.offset).toBe(0);
+      expect(data.bookings.length).toBeLessThanOrEqual(20);
+      expect(data.total).toBe(await prisma.booking.count());
+    });
+
+    it('returns limit items ordered by created_at desc', async () => {
+      const { status, data } = await listBookings('?limit=2&offset=0');
+      expect(status).toBe(200);
+      expect(data.limit).toBe(2);
+      expect(data.bookings).toHaveLength(2);
+      const [first, second] = data.bookings;
+      expect(Date.parse(first!.created_at)).toBeGreaterThanOrEqual(Date.parse(second!.created_at));
+    });
+
+    it('returns non-overlapping, contiguous pages', async () => {
+      const page1 = await listBookings('?limit=2&offset=0');
+      const page2 = await listBookings('?limit=2&offset=2');
+      const firstThree = await listBookings('?limit=3&offset=0');
+
+      const page1Ids = page1.data.bookings.map((b) => b.booking_id);
+      const page2Ids = page2.data.bookings.map((b) => b.booking_id);
+      expect(page2Ids.some((id) => page1Ids.includes(id))).toBe(false);
+      expect(page2Ids[0]).toBe(firstThree.data.bookings[2]!.booking_id);
+    });
+
+    it('returns an empty page when offset is past the end', async () => {
+      const total = await prisma.booking.count();
+      const { status, data } = await listBookings(`?offset=${total}`);
+      expect(status).toBe(200);
+      expect(data.bookings).toEqual([]);
+      expect(data.total).toBe(total);
+    });
+
+    it.each(['limit=0', 'limit=101', 'limit=abc', 'limit=1.5', 'offset=-1', 'offset=1000001', 'offset=1e300'])(
+      'returns 400 INVALID_INPUT for ?%s',
+      async (query) => {
+        const res = await fetch(`${baseUrl}/api/bookings?${query}`);
+        expect(res.status).toBe(400);
+        const data = (await res.json()) as { error: { code: string } };
+        expect(data.error.code).toBe('INVALID_INPUT');
+      }
+    );
+  });
 });

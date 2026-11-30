@@ -1,8 +1,8 @@
 import { Router, type Request, type Response, type NextFunction } from 'express';
-import { PrismaClient } from '@prisma/client';
+import { Prisma, PrismaClient } from '@prisma/client';
 import { getPrismaClient } from '../../db/prisma.js';
 import { BookingService } from '../../services/booking.service.js';
-import { BookRoomInputSchema } from '../../schemas/booking.schema.js';
+import { BookRoomInputSchema, ListBookingsQuerySchema } from '../../schemas/booking.schema.js';
 import { AppError } from '../../errors/app-error.js';
 import { calculateNights, formatUsd } from '../../utils/money.js';
 
@@ -34,15 +34,28 @@ export function createBookingRouter(
     }
   });
 
-  // GET /api/bookings (list all, ordered by newest first)
-  router.get('/', async (_req: Request, res: Response, next: NextFunction) => {
+  // GET /api/bookings?limit=&offset= (paginated, newest first)
+  router.get('/', async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const bookings = await prisma.booking.findMany({
-        orderBy: { created_at: 'desc' },
-        include: { room: true, customer: true },
-      });
+      const { limit, offset } = ListBookingsQuerySchema.parse(req.query);
+      // RepeatableRead: page and count share one snapshot (READ COMMITTED gives each statement its own)
+      const [bookings, total] = await prisma.$transaction(
+        [
+          prisma.booking.findMany({
+            // id tiebreaker keeps page boundaries stable when created_at values collide
+            orderBy: [{ created_at: 'desc' }, { id: 'desc' }],
+            skip: offset,
+            take: limit,
+            include: { room: true, customer: true },
+          }),
+          prisma.booking.count(),
+        ],
+        { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead }
+      );
       res.json({
-        total: bookings.length,
+        total,
+        limit,
+        offset,
         bookings: bookings.map((b) => ({
           booking_id: b.id,
           confirmation_status: b.status,
