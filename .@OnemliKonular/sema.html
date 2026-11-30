@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hotel Booking MCP: Sistem Şeması</title>
+<style>
+  :root{
+    --bg:#0f1218; --panel:#171b23; --line:#2a303c; --text:#e6e8ec; --muted:#9aa3b2;
+    --client:#5b8def; --entry:#a78bfa; --svc:#f59e0b; --db:#22c55e; --hook:#ec4899; --test:#06b6d4; --agent:#f97316;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,Segoe UI,Roboto,sans-serif}
+  .wrap{max-width:1120px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:28px;margin:0 0 4px}
+  h2{font-size:20px;margin:48px 0 6px;padding-top:8px;border-top:1px solid var(--line)}
+  p.lead{color:var(--muted);margin:0 0 20px}
+  p.note{color:var(--muted);font-size:14px;margin:6px 0 16px}
+  code{background:#222836;padding:1px 6px;border-radius:5px;font-size:13px}
+  nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 8px}
+  nav a{color:var(--text);text-decoration:none;border:1px solid var(--line);padding:5px 12px;border-radius:20px;font-size:13px}
+  nav a:hover{border-color:var(--client)}
+
+  /* layered diagram */
+  .layer{border:1px solid var(--line);border-left:4px solid var(--c);background:var(--panel);border-radius:10px;padding:12px 14px}
+  .layer .title{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--c);font-weight:700;margin-bottom:8px}
+  .row{display:grid;gap:10px}
+  .box{border:1px solid var(--line);background:#1d222c;border-radius:8px;padding:9px 11px}
+  .box > b{display:block;font-size:14px}
+  .box small{color:var(--muted);font-size:12.5px;display:block}
+  .arrow{text-align:center;color:var(--muted);font-size:13px;margin:4px 0;line-height:1.2}
+  .arrow::before{content:"▼";display:block;font-size:14px;color:#4b5363}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;border:1px solid currentColor;margin-left:6px;vertical-align:1px}
+  .warn{color:#f87171}.ok{color:#4ade80}
+
+  /* steps */
+  ol.flow{counter-reset:s;list-style:none;padding:0;margin:0}
+  ol.flow li{counter-increment:s;position:relative;padding:8px 10px 8px 46px;margin:6px 0;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+  ol.flow li::before{content:counter(s);position:absolute;left:10px;top:8px;width:24px;height:24px;border-radius:50%;background:var(--c,#334);color:#000;font-weight:700;text-align:center;line-height:24px;font-size:13px}
+  ol.flow li.tx{border-color:#335f43;background:#16231b}
+
+  /* pipeline */
+  .pipe{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+  .pipe .box{flex:1 1 150px;border-top:3px solid var(--agent)}
+  .pipe .sep{align-self:center;color:#4b5363}
+  .who{font-size:11px;color:var(--agent);font-weight:700;text-transform:uppercase}
+
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600}
+  @media (max-width:760px){.split{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Hotel Booking MCP: Sistem Şeması</h1>
+<p class="lead">Projenin bugünkü hâli: kim çağırıyor, istek nereden geçiyor, veri nerede, webhook ne zaman gidiyor, testler nereye bağlanıyor, agent'lar nasıl çalışacak.</p>
+<nav>
+  <a href="#genel">1. Genel bakış</a>
+  <a href="#booking">2. Bir rezervasyonun yolculuğu</a>
+  <a href="#test">3. Test aşaması</a>
+  <a href="#agent">4. Agent iş akışı</a>
+  <a href="#durum">5. Hazırlık durumu</a>
+</nav>
+
+<!-- ================= 1 ================= -->
+<h2 id="genel">1. Genel bakış (katmanlar)</h2>
+<p class="note">Yukarıdan aşağı okunur. Her istek bu katmanlardan sırayla geçer.</p>
+
+<div class="layer" style="--c:var(--client)">
+  <div class="title">İstemciler (kim çağırıyor?)</div>
+  <div class="row" style="grid-template-columns:repeat(3,1fr)">
+    <div class="box"><b>React client</b><small>Netlify'da. REST API'yi çağırır.</small></div>
+    <div class="box"><b>MCP host'lar</b><small>Claude, Antigravity, VS Code. <code>check_availability</code>, <code>book_room</code> tool'larını çağırır.</small></div>
+    <div class="box"><b>Gemini chat</b><small>Kullanıcıyla konuşur, işlem için aynı MCP tool'larını çağırır.</small></div>
+  </div>
+</div>
+<div class="arrow">HTTP / MCP protokolü</div>
+
+<div class="layer" style="--c:var(--entry)">
+  <div class="title">Giriş noktaları: Express sunucu (Render) + stdio</div>
+  <div class="row" style="grid-template-columns:repeat(4,1fr)">
+    <div class="box"><b>REST</b><small><code>/api/rooms</code> <code>/api/availability</code> <code>/api/bookings</code> <code>/api/health</code></small></div>
+    <div class="box"><b>MCP (HTTP)</b><small><code>/mcp</code>: Streamable HTTP, oturum başına bir bağlantı</small></div>
+    <div class="box"><b>MCP (stdio)</b><small><code>src/index.ts</code>: yerel kullanım, log sadece stderr'e</small></div>
+    <div class="box"><b>Chat</b><small><code>/api/chat</code> → Gemini → MCP client (in-memory)</small></div>
+  </div>
+  <p class="note" style="margin:8px 0 0">Her girişte <b>zod</b> doğrulaması (<code>src/schemas/</code>). Hatalar <code>app-error.ts</code> + error handler'dan geçer, stack trace dışarı sızmaz.</p>
+</div>
+<div class="arrow">route / tool sadece servisi çağırır (ince katman)</div>
+
+<div class="layer" style="--c:var(--svc)">
+  <div class="title">İş mantığı: servisler (<code>src/services/</code>)</div>
+  <div class="row" style="grid-template-columns:repeat(3,1fr)">
+    <div class="box"><b>AvailabilityService</b><small>Boş oda var mı? Tarih aralığı <code>[giriş, çıkış)</code>, yani çıkış günü boş sayılır.</small></div>
+    <div class="box"><b>BookingService</b><small>Rezervasyon: idempotency, kapasite, çakışma kontrolü, <b>tek transaction</b>.</small></div>
+    <div class="box"><b>WebhookService</b><small>Outbox'tan event gönderir, retry, açılışta kurtarma.</small></div>
+  </div>
+</div>
+<div class="arrow">Prisma 7</div>
+
+<div class="layer" style="--c:var(--db)">
+  <div class="title">Veri: Neon PostgreSQL</div>
+  <div class="split">
+    <div class="box"><b>production branch <span class="tag ok">canlı</span></b><small>Render'daki sunucu kullanır (<code>.env</code>). Tablolar: rooms, customers, bookings, <code>webhook_outbox</code>.</small></div>
+    <div class="box"><b>test branch <span class="tag" style="color:var(--test)">yeni</span></b><small>Production'ın kopyası. <b>Sadece testler</b> kullanır (<code>.env.test</code>). Bozulsa sorun olmaz.</small></div>
+  </div>
+  <p class="note" style="margin:8px 0 0"><b>Double booking kilidi:</b> <code>EXCLUDE USING gist (room_id, daterange)</code>. Aynı oda + çakışan tarih veritabanı seviyesinde reddedilir (hata <code>23P01</code>).</p>
+</div>
+<div class="arrow">SADECE commit başarılı olursa</div>
+
+<div class="layer" style="--c:var(--hook)">
+  <div class="title">Webhook: <code>booking.created</code></div>
+  <div class="row" style="grid-template-columns:2fr 1fr">
+    <div class="box"><b>Gönderim + retry</b><small>5 deneme: hemen → 1 sn → 5 sn → 15 sn → 30 sn. Hâlâ olmazsa <code>FAILED</code>. Sunucu çökerse açılışta <code>recoverPendingEvents()</code> kalan <code>PENDING</code>'leri tekrar yollar.</small></div>
+    <div class="box"><b>Simulated receiver</b><small><code>src/webhooks/simulated-receiver.ts</code>. Aynı event iki kez gelirse event id ile ayıklar.</small></div>
+  </div>
+</div>
+
+<!-- ================= 2 ================= -->
+<h2 id="booking">2. Bir rezervasyonun yolculuğu (<code>book_room</code>)</h2>
+<p class="note">Yeşil adımlar tek bir veritabanı transaction'ı içinde. Biri bile başarısız olursa hepsi geri alınır.</p>
+<ol class="flow" style="--c:var(--svc)">
+  <li><b>Doğrulama:</b> zod şeması. Tarihler <code>YYYY-MM-DD</code>, çıkış &gt; giriş.</li>
+  <li><b>Idempotency:</b> aynı <code>idempotency_key</code> + aynı içerik gelirse yeni kayıt açılmaz, eskisi döner.</li>
+  <li class="tx"><b>Transaction başlar:</b> oda var mı, kapasite yetiyor mu?</li>
+  <li class="tx"><b>Çakışma kontrolü:</b> aynı odada kesişen tarih var mı?</li>
+  <li class="tx"><b>Booking yazılır</b> (fiyat tam sayı cent).</li>
+  <li class="tx"><b>Outbox'a event yazılır:</b> <code>webhook_outbox</code>, durum <code>PENDING</code>.</li>
+  <li class="tx"><b>Commit.</b> Eşzamanlı ikinci istek gelirse burada <code>EXCLUDE</code> constraint reddeder → "oda müsait değil".</li>
+  <li><b>Commit sonrası:</b> <code>triggerAsyncDispatch</code> webhook'u gönderir. Başarısız booking hiç event üretmez.</li>
+</ol>
+
+<!-- ================= 3 ================= -->
+<h2 id="test">3. Test aşaması (yeni kurduk)</h2>
+<p class="note">Amaç: testler ve agent'lar asla canlı veriye dokunmasın.</p>
+
+<div class="split">
+  <div class="layer" style="--c:var(--db)">
+    <div class="title">Sunucu çalışınca</div>
+    <div class="box"><b><code>npm run start:dev</code> / Render</b></div>
+    <div class="arrow">okur</div>
+    <div class="box"><b><code>.env</code></b><small><code>DATABASE_URL</code> = production</small></div>
+    <div class="arrow">bağlanır</div>
+    <div class="box"><b>Neon production</b><small>Gerçek veriler</small></div>
+  </div>
+  <div class="layer" style="--c:var(--test)">
+    <div class="title">Testler çalışınca</div>
+    <div class="box"><b><code>npm test</code> (Vitest)</b></div>
+    <div class="arrow">önce çalıştırır</div>
+    <div class="box"><b><code>tests/setup-env.ts</code></b><small>🔒 <code>.env.test</code> yoksa → <b>dur</b>, hiçbir test çalışmaz. Varsa adresi <code>.env</code>'in <b>üstüne yazar</b>.</small></div>
+    <div class="arrow">bağlanır</div>
+    <div class="box"><b>Neon test branch</b><small>Kopya veri, bozulabilir</small></div>
+  </div>
+</div>
+
+<div class="layer" style="--c:var(--test);margin-top:14px">
+  <div class="title">Test klasörleri</div>
+  <div class="row" style="grid-template-columns:repeat(4,1fr)">
+    <div class="box"><b>tests/unit</b><small>Saf fonksiyonlar (para, tarih). DB gerekmez.</small></div>
+    <div class="box"><b>tests/integration</b><small>Transaction, eşzamanlılık, idempotency, outbox, crash recovery. <b>DB kullanır.</b></small></div>
+    <div class="box"><b>tests/api</b><small>REST route'ları</small></div>
+    <div class="box"><b>tests/mcp</b><small>MCP tool'ları</small></div>
+  </div>
+  <p class="note" style="margin:8px 0 0">Doğrulama: testten sonra Neon'da <b>test</b> branch'inin <i>Compute</i> değeri artmalı, <b>production</b>'ınki değişmemeli.</p>
+</div>
+
+<!-- ================= 4 ================= -->
+<h2 id="agent">4. Agent iş akışı (prova ettiğimiz yöntem)</h2>
+<p class="note">Kodun nasıl yazıldığı. Bir ticket'ın baştan sona yolu:</p>
+<div class="pipe">
+  <div class="box"><span class="who">Sen</span><b>/ticket</b><small>Tek cümle → AI kartı yazar → sen onaylarsın</small></div>
+  <span class="sep">→</span>
+  <div class="box"><span class="who">Sen</span><b>Worktree</b><small><code>agent/&lt;slug&gt;</code>: ayrı klasör, ayrı branch</small></div>
+  <span class="sep">→</span>
+  <div class="box"><span class="who">Agent</span><b>Kod + test</b><small>Ticket'a göre, skill'leri kullanarak</small></div>
+  <span class="sep">→</span>
+  <div class="box"><span class="who">Agent</span><b>Verify</b><small><code>tsc</code> + <code>npm test</code> → <b>test DB</b></small></div>
+  <span class="sep">→</span>
+  <div class="box"><span class="who">Claude + Codex</span><b>/judge</b><small>İki farklı firma review eder</small></div>
+  <span class="sep">→</span>
+  <div class="box"><span class="who">Sen</span><b>Pull Request → merge</b><small>Karar senin → Render deploy</small></div>
+</div>
+
+<!-- ================= 5 ================= -->
+<h2 id="durum">5. Hazırlık durumu</h2>
+<table>
+  <tr><th>Adım</th><th>Ne</th><th>Durum</th></tr>
+  <tr><td>Hazırlık</td><td>Global ayarlar, proje CLAUDE.md, skill'ler, agent, komutlar</td><td class="ok">✅ Tamamlandı</td></tr>
+  <tr><td>0. Araçlar</td><td>Codex kuruldu; Gemini kaldırıldı; gh gerekmedi</td><td class="ok">✅ Tamamlandı</td></tr>
+  <tr><td>0.5 Test DB</td><td>Neon test branch + <code>setup-env.ts</code></td><td>🟡 Kuruldu, <code>npm test</code> ile doğrulanacak</td></tr>
+  <tr><td>1. Tek ticket</td><td>/ticket → agent → kod + test</td><td>⏳</td></tr>
+  <tr><td>2. Stop-hook loop</td><td>"Bitti" deyince testler otomatik</td><td>⏳</td></tr>
+  <tr><td>3. Judge</td><td>/judge → Claude + Codex</td><td>⏳</td></tr>
+  <tr><td>4. Paralel</td><td>2-3 ticket aynı anda</td><td>⏳</td></tr>
+  <tr><td>5. Gece</td><td>/loop, /schedule</td><td>⏳</td></tr>
+</table>
+
+</div>
+</body>
+</html>
