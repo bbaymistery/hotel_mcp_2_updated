@@ -33,6 +33,7 @@ export async function startHttpServer(port: number = Number(process.env['PORT'] 
     console.error(` - GET  /api/rooms`);
     console.error(` - GET  /api/availability?check_in=...&check_out=...&guests=...`);
     console.error(` - POST /api/bookings`);
+    console.error(` - GET  /api/bookings?limit=&offset=`);
     console.error(` - GET  /api/bookings/:id`);
   });
 }
