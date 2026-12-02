@@ -12,3 +12,4 @@ hotel_booking.db*
 *.db-shm
 *.backup*
 docs/DEVELOPER-GUIDE-TR.md
+.claude/.needs-verify
