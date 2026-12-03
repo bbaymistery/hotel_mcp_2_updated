@@ -1,5 +1,5 @@
 import { Router, type Request, type Response, type NextFunction } from 'express';
-import { Prisma, PrismaClient } from '@prisma/client';
+import { PrismaClient } from '@prisma/client';
 import { getPrismaClient } from '../../db/prisma.js';
 import { BookingService } from '../../services/booking.service.js';
 import { BookRoomInputSchema, ListBookingsQuerySchema } from '../../schemas/booking.schema.js';
@@ -38,20 +38,7 @@ export function createBookingRouter(
   router.get('/', async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { limit, offset } = ListBookingsQuerySchema.parse(req.query);
-      // RepeatableRead: page and count share one snapshot (READ COMMITTED gives each statement its own)
-      const [bookings, total] = await prisma.$transaction(
-        [
-          prisma.booking.findMany({
-            // id tiebreaker keeps page boundaries stable when created_at values collide
-            orderBy: [{ created_at: 'desc' }, { id: 'desc' }],
-            skip: offset,
-            take: limit,
-            include: { room: true, customer: true },
-          }),
-          prisma.booking.count(),
-        ],
-        { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead }
-      );
+      const { total, bookings } = await bookingService.listBookings({ limit, offset });
       res.json({
         total,
         limit,
@@ -83,10 +70,7 @@ export function createBookingRouter(
         throw AppError.invalidInput('Booking ID is required');
       }
 
-      const booking = await prisma.booking.findUnique({
-        where: { id: bookingId },
-        include: { room: true, customer: true },
-      });
+      const booking = await bookingService.getBookingById(bookingId);
 
       if (!booking) {
         res.status(404).json({

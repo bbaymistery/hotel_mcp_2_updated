@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { PrismaClient } from '@prisma/client';
+import { Prisma, PrismaClient } from '@prisma/client';
 import { getPrismaClient } from '../db/prisma.js';
 import type { BookingCreatedPayload } from '../models/webhook.model.js';
 import type { BookRoomInput } from '../schemas/booking.schema.js';
@@ -35,6 +35,20 @@ export interface BookRoomResult {
   created_at: string;
 }
 
+export type BookingWithRelations = Prisma.BookingGetPayload<{
+  include: { room: true; customer: true };
+}>;
+
+export interface ListBookingsParams {
+  limit: number;
+  offset: number;
+}
+
+export interface ListBookingsResult {
+  total: number;
+  bookings: BookingWithRelations[];
+}
+
 interface TransactionOutput {
   bookingResult: BookRoomResult;
   outboxEventId: string | null;
@@ -51,6 +65,31 @@ export class BookingService {
   ) {
     this.prisma = prisma;
     this.webhookService = webhookService;
+  }
+
+  public async listBookings({ limit, offset }: ListBookingsParams): Promise<ListBookingsResult> {
+    // RepeatableRead: page and count share one snapshot (READ COMMITTED gives each statement its own)
+    const [bookings, total] = await this.prisma.$transaction(
+      [
+        this.prisma.booking.findMany({
+          // id tiebreaker keeps page boundaries stable when created_at values collide
+          orderBy: [{ created_at: 'desc' }, { id: 'desc' }],
+          skip: offset,
+          take: limit,
+          include: { room: true, customer: true },
+        }),
+        this.prisma.booking.count(),
+      ],
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead }
+    );
+    return { total, bookings };
+  }
+
+  public async getBookingById(id: string): Promise<BookingWithRelations | null> {
+    return this.prisma.booking.findUnique({
+      where: { id },
+      include: { room: true, customer: true },
+    });
   }
 
   public async bookRoom(params: BookRoomInput): Promise<BookRoomResult> {
