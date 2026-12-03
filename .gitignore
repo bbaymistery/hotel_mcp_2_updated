@@ -13,3 +13,5 @@ hotel_booking.db*
 *.backup*
 docs/DEVELOPER-GUIDE-TR.md
 .claude/.needs-verify
+.@OnemliKonular/ALL_/acxlamam.txt
+.@OnemliKonular/schemaprompt.md

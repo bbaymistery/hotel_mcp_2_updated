@@ -13,10 +13,20 @@ Məqsəd: BOS.pro işinin iş axınını (ticket → agent → loop → judge �
 | 2 | Stop hook: agent testlər yaşıl olmadan "bitdi" deyə bilmir (ticket 002-də canlı) | ✅ |
 | 3 | Judge (Claude + Codex) + squash merge | ✅ |
 | 4 | Paralel: 2 worktree, 2 agent, 2 test DB (003 + 004) — bax `paralel-agent.md` | ✅ |
-| **5** | **Gecə: `/loop`, `/schedule`** | ⏳ **növbəti** |
-| 6 | Backend əsasları: Node/Express, Postgres/Prisma, transaction, webhooks + outbox (bu layihənin kodu üzərində) | ⏳ |
-| 7 | Marketing domeni: CPA, A/B test, eksperiment dövrü | ⏳ |
-| 8 | Mini Marketing OS: spec-first → data modeli → paralel ticket-lər | ⏳ |
+| 5 | Gecə: `/loop` ✅ · gecə qaçışı ✅ (005 + 006 merge) · `/schedule` buludda ✅ (`ticket-summary-test`) | ✅ |
+| 5.5 | [Agent xərci və kontekst (token, sonsuz loop limiti, kontekst sıxılması)](5.5-token-istifadesi.md) | ✅ |
+| **6** | **Backend əsasları** (bu layihənin kodu üzərində): 6.1 bir sorğunun yolu (Express → router → zod → service → Prisma → Postgres) · 6.2 Postgres + Prisma (schema, migration, EXCLUDE) · 6.3 transaction · 6.4 webhooks + outbox + retry + idempotency | ⏳ **növbəti** |
+| 6.5 | **Supabase** (elanda var): Postgres + Auth + RLS + Realtime + Storage + Edge Functions, Neon + Prisma ilə fərqi, kiçik məşq | ⏳ |
+| 7 | Marketing domeni: terminlər (CPA, CTR, CPC, CPM, CR, ROAS, LTV), A/B test, dövr "hipotez → işə salma → metrik → yeni eksperiment" | ⏳ |
+| 7.1 | **Reklam API-ləri** (kodsuz, struktur): Meta Marketing API + Google Ads API — kampaniya → reklam seti → reklam; OAuth ilə hesab bağlamaq; metrik çəkmək | ⏳ |
+| 7.2 | 🔴 **Vizual workflow builder: React Flow (xyflow)** — node, əlaqə, drag & drop (elanda: "визуальный конструктор воркфлоу") | ⏳ |
+| 8 | Mini Marketing OS: **OpenSpec** ilə spec (proposal → tasks) → data modeli → **workflow redaktoru** → paralel ticket-lər | ⏳ |
+| 9 | **Video OS əsasları:** asinxron AI video API-ləri (Runway, Kling, Veo: sorğu → webhook/polling ilə nəticə) + **Remotion** (React ilə video) | ⏳ |
+| 10 | **Agent observability:** hər agent qaçışının log-u (kim, nə etdi, niyə uğursuz oldu) — BOS.pro-da "Agent Insights" | ⏳ |
+| 11 | **Təhlükəsizlik qaydası** `CLAUDE.md`-yə: agent prod DB-yə və `.env`/açarlara toxunmur (0.5-dəki kilid qayda kimi yazılsın) | ⏳ |
+| 12 | Bu prosesi qısa yazı kimi sənədləşdir (öz notun + LinkedIn/portfolio) | ⏳ |
+
+**Tövsiyə olunan sıra:** 5 → 7 + 7.1 → 7.2 → 6 (webhooks) → 6.5 → 8 → 9 → 10, 11, 12 yol boyu.
 
 ## Bir ticket-in tam yolu (ticket 002 nümunəsi)
 
@@ -63,11 +73,20 @@ Məqsəd: BOS.pro işinin iş axınını (ticket → agent → loop → judge �
 - **Flaky test:** bəzən sınan test. Qeyd et, ayrıca ticket aç.
 - `git worktree remove --force`-dan əvvəl həmişə `git status` — merge olunmamış işi birdəfəlik silir.
 - VS Code-da açıq `.env` tab-ı agentə avtomatik qoşulur → göndərməzdən əvvəl bağla.
+- **Loop** = eyni tapşırıq taymerlə təkrar (sessiya açıq olmalıdır); dayandırmaq: agentə "dayandır" de və ya sessiyanı bağla.
+- **Gecə qaçışı** = bir uzun tapşırıq (setup → implement → judge → `NIGHT-REPORT.md`) + Auto rejim + yuxu rejimi "Never". Səhər: hesabatı oxu → qərar → commit/merge sən edirsən.
+- Agent fonda öz testini işlədəndə hook da test işlədir → eyni DB-də toqquşurlar.
+- **`/schedule`** = agent **buludda** (Anthropic serveri) işləyir, kodu GitHub-dan klonlayır, kompüter bağlı ola bilər. Nəticə: claude.ai/code/routines. Lazımdır: GitHub bağlantısı + **Claude GitHub App** (yalnız lazım olan repo-ya, "All repositories" yox).
+- Buludda `.env.test` yoxdur → DB testləri işləmir (təhlükəsizlik üçün düzgündür). Lazım olsa: bulud mühitinə ayrıca Neon test branch-i, prod heç vaxt.
+- Bulud agenti branch/commit/push/PR edə bilər; worktree lazım deyil (hər qaçış öz təmiz kopyasıdır). Qayda eyni: `main`-ə push yox, merge-i insan edir.
+- Bulud tapşırığına minimum icazə ver: oxu işi üçün yalnız Read/Glob/Grep, connector-lar (Gmail və s.) söndürülü.
 
 ## Qalıqlar
 
 - Köhnə `agent/webhook` branch-i (lokal + GitHub)
 - Follow-up: GET /api/bookings auth-suz, email-ləri göstərir
-- Follow-up: error-handler 500-də `err.message` client-ə gedir
-- Follow-up: flaky test "POST /api/bookings handles idempotent replay and conflicts"
+- ~~error-handler 500-də `err.message` client-ə gedir~~ ✅ ticket 005 (merge)
+- Flaky test "POST /api/bookings handles idempotent replay and conflicts" → ticket 006 (gecə qaçışı gedir)
+- Follow-up: MCP xəta yolu (`toMcpErrorResponse`) də `error.message` qaytarır
+- Follow-up: eyni test DB-də iki `npm test` üst-üstə düşəndə testlər sınır → kilid lazımdır
 - `npm audit`: 8 zəiflik

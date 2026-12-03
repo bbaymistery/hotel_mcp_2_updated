@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Addımlar: nə etdik, nə etmədik</title>
+<style>
+  :root{
+    --bg:#0f1218; --panel:#171b23; --box:#1d222c; --line:#2a303c; --text:#e6e8ec; --muted:#9aa3b2;
+    --you:#5b8def; --agent:#f97316; --mentor:#a78bfa; --codex:#22c55e; --git:#ec4899; --ok:#4ade80; --wait:#facc15; --cloud:#38bdf8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,Segoe UI,Roboto,sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:28px;margin:0 0 4px}
+  h2{font-size:20px;margin:44px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:16px;margin:22px 0 8px}
+  p.lead{color:var(--muted);margin:0 0 18px}
+  p.note{color:var(--muted);font-size:14px;margin:6px 0 14px}
+  code{background:#222836;padding:1px 6px;border-radius:5px;font-size:13px}
+  nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+  nav a{color:var(--text);text-decoration:none;border:1px solid var(--line);padding:5px 12px;border-radius:20px;font-size:13px}
+  nav a:hover{border-color:var(--you)}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  tr.next td{background:#1f1c12}
+  .ok{color:var(--ok);font-weight:600}.wait{color:var(--wait);font-weight:600}.muted{color:var(--muted)}
+  .who{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:10px;border:1px solid currentColor;white-space:nowrap}
+  .you{color:var(--you)}.agent{color:var(--agent)}.mentor{color:var(--mentor)}.codex{color:var(--codex)}.gitc{color:var(--git)}.cloud{color:var(--cloud)}
+
+  /* windows diagram */
+  .windows{display:grid;grid-template-columns:1fr 1.4fr;gap:14px}
+  .win{border:1px solid var(--line);border-top:4px solid var(--c);background:var(--panel);border-radius:10px;padding:12px 14px}
+  .win.full{grid-column:1 / -1}
+  .win .t{font-weight:700;color:var(--c);font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+  .win .path{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--muted);margin:2px 0 10px}
+  .inner{border:1px dashed var(--line);border-radius:8px;padding:8px 10px;margin-top:8px;background:var(--box)}
+  .inner > b{display:block;font-size:13.5px}
+  .inner small{color:var(--muted);font-size:12.5px}
+
+  /* timeline */
+  ol.tl{list-style:none;padding:0;margin:0;counter-reset:n}
+  ol.tl li{counter-increment:n;position:relative;margin:0 0 8px;padding:9px 12px 9px 48px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+  ol.tl li::before{content:counter(n);position:absolute;left:12px;top:9px;width:24px;height:24px;border-radius:50%;background:#2a303c;color:var(--text);font-weight:700;text-align:center;line-height:24px;font-size:12px}
+  ol.tl li .who{margin-right:6px}
+  ol.tl li.warn{border-color:#5a4a1a;background:#1f1c12}
+  ol.tl li.good{border-color:#245236;background:#141f18}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .card{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:12px 14px}
+  .card h4{margin:0 0 6px;font-size:14px}
+  .card ul{margin:0;padding-left:18px}
+  @media (max-width:760px){.windows,.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Addımlar: nə etdik, nə etmədik</h1>
+<p class="lead">BOS.pro iş axınının məşqi: ticket → agent → Stop hook → judge → merge → paralel → gecə. Ticket 001–006, hamısı <code>main</code>-də. Qısa versiya: <code>README.md</code>. Sistemin özü: <code>sema.html</code>.</p>
+<nav>
+  <a href="#yol">1. Yol xəritəsi</a>
+  <a href="#kim">2. Kim harada işlədi</a>
+  <a href="#ticket">3. Tək ticket (001)</a>
+  <a href="#judge">4. Judge</a>
+  <a href="#merge">5. Commit → merge → təmizlik</a>
+  <a href="#hook">6. Stop hook (002)</a>
+  <a href="#paralel">7. Paralel (003 + 004)</a>
+  <a href="#gece">8. Gecə (loop, 005 + 006, schedule)</a>
+  <a href="#etmedik">9. Nə etmədik</a>
+  <a href="#ders">10. Öyrəndiklərin</a>
+</nav>
+
+<!-- ============ 1 ============ -->
+<h2 id="yol">1. Yol xəritəsi</h2>
+<table>
+  <tr><th>Addım</th><th>Nə</th><th>Status</th></tr>
+  <tr><td>Hazırlıq</td><td>Global <code>CLAUDE.md</code>, <code>settings.json</code>; proje <code>CLAUDE.md</code>, 3 skill, <code>code-reviewer</code>, <code>/ticket</code>, <code>/judge</code></td><td class="ok">✅</td></tr>
+  <tr><td>0. Alətlər</td><td>Codex quruldu. Gemini quruldu, sonra silindi. <code>gh</code> lazım olmadı</td><td class="ok">✅</td></tr>
+  <tr><td>0.5 Test DB</td><td>Neon <code>test</code> branch-i, <code>.env.test</code>, <code>tests/setup-env.ts</code> kilidi (prod-a getməz)</td><td class="ok">✅</td></tr>
+  <tr><td>1. Tək ticket</td><td>001: <code>GET /api/bookings</code> pagination</td><td class="ok">✅</td></tr>
+  <tr><td>2. Stop hook</td><td>Agent testlər yaşıl olmadan "bitdi" deyə bilmir. 002-də canlı: qırmızı → özü düzəltdi → yaşıl</td><td class="ok">✅</td></tr>
+  <tr><td>3. Judge + merge</td><td>Claude + Codex review → squash merge</td><td class="ok">✅</td></tr>
+  <tr><td>4. Paralel</td><td>003 + 004: 2 worktree, 2 agent, 2 test DB (<code>test</code>, <code>test-2</code>)</td><td class="ok">✅</td></tr>
+  <tr><td>5. Gecə</td><td><code>/loop</code> + gecə qaçışı (005 + 006) + <code>/schedule</code> buludda</td><td class="ok">✅</td></tr>
+  <tr><td>5.5 Kontekst</td><td>Token, compact, <code>/context</code>, prompt cache, loop limitləri</td><td class="ok">✅</td></tr>
+  <tr class="next"><td><b>6. Backend</b></td><td>Bir sorğunun yolu, Postgres + Prisma, transaction, webhooks + outbox</td><td class="wait">⏳ növbəti</td></tr>
+  <tr><td>6.5 Supabase</td><td>Postgres + Auth + RLS + Realtime + Storage + Edge Functions</td><td class="wait">⏳</td></tr>
+  <tr><td>7. Marketing</td><td>CPA, CTR, CPC, CPM, CR, ROAS, LTV, A/B test; 7.1 reklam API-ləri; 7.2 React Flow</td><td class="wait">⏳</td></tr>
+  <tr><td>8. Mini Marketing OS</td><td>OpenSpec → data modeli → workflow redaktoru → paralel ticket-lər</td><td class="wait">⏳</td></tr>
+  <tr><td>9–12</td><td>Video OS, agent observability, təhlükəsizlik qaydası <code>CLAUDE.md</code>-yə, prosesi sənədləşdirmək</td><td class="wait">⏳</td></tr>
+</table>
+
+<!-- ============ 2 ============ -->
+<h2 id="kim">2. Kim harada işlədi</h2>
+<p class="note">Hər pəncərə ayrı Claude sessiyasıdır. Bir-birini görmürlər.</p>
+<div class="windows">
+  <div class="win" style="--c:var(--mentor)">
+    <div class="t">Əsas pəncərə: mentor</div>
+    <div class="path">Desktop\hootel-booking-mcp-server  [main]</div>
+    <div class="inner"><b>Bu söhbət (Claude)</b><small>İzah edir, ticket kartlarını yazır, əmrləri deyir, nəticəni yoxlayır. Ticket-in kodunu <b>yazmır</b>.</small></div>
+    <div class="inner"><b>Sən</b><small>Ticket commit-ləri, <code>worktree add/remove</code>, <code>branch -D</code>, <code>pull</code>, <code>fetch --prune</code>.</small></div>
+  </div>
+  <div class="win" style="--c:var(--agent)">
+    <div class="t">Worktree pəncərələri: agentlər (paralel ola bilər)</div>
+    <div class="path">Desktop\hootel-wt-*  [agent/&lt;slug&gt;]  · hər birinin öz Neon test DB-si</div>
+    <div class="inner"><b>Agent (yeni Claude sessiyası)</b><small>Kodu yazır. Stop hook onu testlər yaşıl olana qədər buraxmır. <code>/judge</code>-u idarə edir.</small></div>
+    <div class="inner" style="margin-left:18px"><b>↳ Subagent: Claude reviewer</b><small><code>code-reviewer.md</code> təlimatı ilə, ayrı kontekstdə, yalnız oxuyur.</small></div>
+    <div class="inner" style="margin-left:18px"><b>↳ Codex (OpenAI)</b><small><code>codex exec --sandbox read-only</code>. Faylları dəyişə bilməz.</small></div>
+    <div class="inner"><b>Sən</b><small><code>git add</code> (yalnız lazımi fayllar), <code>commit</code>, <code>push</code>.</small></div>
+  </div>
+  <div class="win full" style="--c:var(--cloud)">
+    <div class="t">Bulud: claude.ai/code (Anthropic serveri)</div>
+    <div class="path">trig_01RksQvGyqwVRE8XFsy6vgVN · ticket-summary-test</div>
+    <div class="inner"><b>Bulud agenti (<code>/schedule</code>)</b><small>Repo-nu GitHub-dan klonlayır, kompüter bağlı ola bilər. <code>.env.test</code> yoxdur. Nəticə claude.ai-da görünür. Bizim sınaqda yalnız Read/Glob/Grep icazəsi, connector-suz.</small></div>
+  </div>
+</div>
+
+<!-- ============ 3 ============ -->
+<h2 id="ticket">3. Tək ticket (001): addım-addım</h2>
+<ol class="tl">
+  <li><span class="who mentor">Mentor</span> Koddan 3 namizəd təklif etdi. <span class="who you">Sən</span> <b>A</b>-nı seçdin: <code>GET /api/bookings</code> bütün rezervasiyaları bir dəfəyə qaytarır.</li>
+  <li><span class="who you">Sən</span> <code>git worktree prune</code>, sonra <code>git worktree add ... -b agent/bookings-pagination</code>, <code>.env.test</code> kopyası, <code>npm install</code>.</li>
+  <li><span class="who you">Sən</span> Worktree-də <code>/ticket ...</code>. <span class="who agent">Agent</span> <code>tickets/001-...md</code> yazdı, kod yazmadı.</li>
+  <li><span class="who you">Sən</span> + <span class="who mentor">Mentor</span> 4 sualla yoxladınız → <b>təsdiq</b>.</li>
+  <li><span class="who agent">Agent</span> 4 fayl dəyişdi: zod şeması, router, server log, testlər.</li>
+  <li class="warn"><span class="who agent">Agent</span> <code>mcp-stdio</code> testi yıxıldı: yeni worktree-də <code>dist/</code> yox idi → <code>npm run build</code>. (Sonra bu, hook-a əlavə olundu.)</li>
+  <li class="warn"><span class="who agent">Agent</span> <code>.env.test</code>-i oxumaq istədi, <b>global deny</b> blokladı. Qoruma işləyir.</li>
+  <li class="good"><span class="who agent">Agent</span> API testləri 18/18, <code>npm test</code> 15/15 fayl. Commit etmədi.</li>
+</ol>
+
+<!-- ============ 4 ============ -->
+<h2 id="judge">4. Judge: mexanizm necə işlədi</h2>
+<ol class="tl">
+  <li><span class="who you">Sən</span> Worktree-də <code>/judge</code>.</li>
+  <li><span class="who agent">Agent</span> <b>Diff yığdı</b> → <code>.claude/judge-diff.patch</code>.</li>
+  <li><span class="who agent">Agent</span> <b>Review 1:</b> Claude reviewer subagent (təmiz kontekst).</li>
+  <li><span class="who codex">Codex</span> <b>Review 2:</b> <code>codex exec --sandbox read-only</code>.</li>
+  <li><span class="who agent">Agent</span> İki rəyi bir cədvələ yığdı, hər tapıntını kodda yoxladı.</li>
+  <li class="good"><span class="who agent">Agent</span> <b>APPROVE</b> (blocker/major yox). 001-də: <code>RepeatableRead</code> və <code>offset</code> max düzəldildi, qalanı Follow-ups.</li>
+  <li class="warn"><span class="who agent">Agent</span> 002-də "Codex not on PATH" dedi. Səbəb: Windows/Volta-da <code>which codex</code> yalan deyir. Düzəliş: <code>judge.md</code>-də <code>codex --version</code>.</li>
+</ol>
+<p class="note"><b>Dərs:</b> 001-də Codex heç nə tapmadı, Claude 2 problem tapdı. 002-də Codex tiebreaker testinin olmadığını tapdı. 004-də Claude testin tiebreaker-i sübut etmədiyini, Codex isə "ən yeni sətirlər" fərziyyəsini tapdı. Fərqli modellər fərqli şeylər görür.</p>
+
+<!-- ============ 5 ============ -->
+<h2 id="merge">5. Commit → push → Pull Request → merge → təmizlik</h2>
+<ol class="tl">
+  <li><span class="who you">Sən</span> <span class="who gitc">worktree</span> <code>git add &lt;yalnız lazımi fayllar&gt;</code> (<code>git add .</code> yox) → <code>commit</code> → <code>push -u origin agent/&lt;slug&gt;</code></li>
+  <li><span class="who you">Sən</span> <span class="who gitc">GitHub</span> Compare &amp; pull request → təsvir: ticket, judge nəticəsi, follow-up-lar.</li>
+  <li class="good"><span class="who you">Sən</span> <span class="who gitc">GitHub</span> <b>Squash and merge</b> → <code>main</code>-də 1 commit → <b>Delete branch</b>.</li>
+  <li><span class="who you">Sən</span> <span class="who gitc">main</span> Worktree pəncərəsini bağla → <code>git worktree remove</code> (lazım olsa <code>--force</code>, amma əvvəl <code>git status</code>).</li>
+  <li><span class="who you">Sən</span> <span class="who gitc">main</span> <code>git branch -D</code> → <code>git pull</code> → <code>git fetch --prune</code>.</li>
+  <li class="warn"><span class="who you">Sən</span> Qovluq qalırsa (kilidli fayllar): <code>Remove-Item -Recurse -Force</code>.</li>
+</ol>
+
+<!-- ============ 6 ============ -->
+<h2 id="hook">6. Stop hook: ticket 002 (canlı sınaq)</h2>
+<p class="note">002: booking list/get sorğularını router-dən <code>BookingService</code>-ə köçürmək (refactor, davranış dəyişmir).</p>
+<ol class="tl">
+  <li><span class="who mentor">Mentor</span> <code>main</code>-də <code>/ticket</code> → 002 kartı. <span class="who you">Sən</span> oxudun, commit + push etdin.</li>
+  <li><span class="who you">Sən</span> Worktree <code>agent/booking-service</code>, <code>.env.test</code>, <code>npm install</code>, sonra <code>Implement tickets/002-...md</code>.</li>
+  <li><span class="who agent">Agent</span> Kodu yazdı. Hər <code>Edit</code>-də <code>mark-dirty.mjs</code> marker yaratdı (<code>.claude/.needs-verify</code>).</li>
+  <li class="warn"><span class="who agent">Agent</span> "Bitdi" dedi → Stop hook (<code>verify.mjs</code>) → <b>qırmızı</b>: <code>typecheck:client</code>, çünki <code>client/node_modules</code> yox idi.</li>
+  <li class="good"><span class="who agent">Agent</span> Dayanmadı, kök səbəbi tapdı: <code>npm ci --prefix client</code> → hook <b>yaşıl</b> → marker silindi.</li>
+  <li><span class="who agent">Agent</span> <code>/judge</code> → APPROVE. Test düzəlişləri (#1, #3) etdi, hook yenə işlədi və yaşıl oldu.</li>
+  <li class="good"><span class="who you">Sən</span> PR #3 → squash merge → təmizlik.</li>
+</ol>
+
+<!-- ============ 7 ============ -->
+<h2 id="paralel">7. Paralel: ticket 003 + 004</h2>
+<table>
+  <tr><th>Ticket</th><th>İş</th><th>Fayllar</th><th>Test DB</th></tr>
+  <tr><td>003</td><td>Tapılmayan booking 404 → <code>AppError</code> (<code>BOOKING_NOT_FOUND</code>)</td><td><code>app-error.ts</code>, <code>error-handler.ts</code>, <code>booking.router.ts</code>, <code>api-routes.test.ts</code></td><td>Neon <code>test</code></td></tr>
+  <tr><td>004</td><td><code>id desc</code> tiebreaker testi</td><td><code>booking-service-queries.test.ts</code></td><td>Neon <code>test-2</code></td></tr>
+</table>
+<ol class="tl">
+  <li><span class="who mentor">Mentor</span> İki kartı <b>ardıcıl</b> yazdı (nömrə toqquşmasın), ortaq fayl olmadığını yoxladı. <span class="who you">Sən</span> commit + push.</li>
+  <li><span class="who you">Sən</span> Neon-da <code>test-2</code> branch-i (parent: <code>test</code>, auto-delete: Never).</li>
+  <li><span class="who you">Sən</span> 2 worktree, birinə <code>test</code>, digərinə <code>test-2</code> URL-li <code>.env.test</code>. <code>npm install</code> + <code>npm ci --prefix client</code>.</li>
+  <li class="good"><span class="who agent">Agent ×2</span> Eyni anda işlədilər. Neon-da <code>test</code> və <code>test-2</code> ikisi də "Active" idi.</li>
+  <li class="warn"><span class="who you">Sən</span> Açıq <code>.env.test</code> tab-ı agentin mesajına avtomatik qoşuldu → dərs: göndərməzdən əvvəl bağla.</li>
+  <li class="warn"><span class="who agent">Agent</span> 004-də judge (Claude) tapdı: test tiebreaker-i <b>sübut etmir</b> (a, b, c sırası = id sırası). Mentorun kartındakı səhv idi.</li>
+  <li class="good"><span class="who agent">Agent</span> Düzəliş: b, c, a sırası + <b>mutation test</b> (<code>id desc</code> müvəqqəti silindi → paging testi qırmızı → geri qaytarıldı).</li>
+  <li class="good"><span class="who you">Sən</span> PR #4 (003) merge → PR #5 (004) "Able to merge" → merge. Konflikt olmadı.</li>
+</ol>
+
+<!-- ============ 8 ============ -->
+<h2 id="gece">8. Gecə: /loop, gecə qaçışı, /schedule</h2>
+<h3>8.1 /loop</h3>
+<ol class="tl">
+  <li><span class="who you">Sən</span> <code>/loop 10m run npm test and report a one-line status</code></li>
+  <li class="good"><span class="who mentor">Mentor</span> 10 dəqiqə sonra <b>öz-özünə</b> oyandı → "yaşıl 16/16, 71/71".</li>
+  <li><span class="who you">Sən</span> "Dayandır" → <code>CronDelete</code>. Loop yalnız sessiya açıq olanda yaşayır.</li>
+</ol>
+<h3>8.2 Gecə qaçışı (005 + 006)</h3>
+<ol class="tl">
+  <li><span class="who mentor">Mentor</span> 2 kart: 005 (500 xətasında daxili mesaj sızması), 006 (flaky idempotency testi). <span class="who you">Sən</span> commit + push.</li>
+  <li><span class="who you">Sən</span> 2 worktree (<code>test</code> / <code>test-2</code>), Claude <b>Auto</b> rejim, Windows yuxu = Never.</li>
+  <li><span class="who you">Sən</span> Hər pəncərəyə <b>bir uzun tapşırıq</b>: setup → implement → <code>/judge</code> → yalnız blocker/major düzəlt → <code>NIGHT-REPORT.md</code> → commit etmə.</li>
+  <li class="good"><span class="who agent">Agent 005</span> Bitirdi, APPROVE. Səhər <span class="who you">Sən</span> 3 suala qərar verdin (400/409/422/503 testləri əlavə olunsun).</li>
+  <li class="good"><span class="who agent">Agent 006</span> Kök səbəbi tapdı: <b>iki test qaçışı eyni DB-də</b> → 409 <code>ROOM_UNAVAILABLE</code>. Düzəliş: təsadüfi tarix + <code>randomUUID</code> + <code>finally</code> təmizliyi. 20/20.</li>
+  <li class="warn"><span class="who agent">Agent</span> Bir agent fonda öz <code>npm test</code>-ini, hook da öz <code>npm test</code>-ini işlətdi → eyni DB-də toqquşdular.</li>
+  <li class="warn"><span class="who you">Sən</span> 006-nın push-u "Connection was reset" verdi (internet) → təkrar → alındı.</li>
+  <li class="good"><span class="who you">Sən</span> PR #6 (005) və PR #7 (006) merge. <code>NIGHT-REPORT.md</code> commit olunmadı.</li>
+</ol>
+<h3>8.3 /schedule (bulud)</h3>
+<ol class="tl">
+  <li class="warn"><span class="who you">Sən</span> GitHub hesabı bağlı idi, amma <b>Claude GitHub App</b> qurulmamışdı → qurdun, <b>yalnız bu repo</b> üçün ("All repositories" yox).</li>
+  <li><span class="who mentor">Mentor</span> Bulud tapşırığı: <code>ticket-summary-test</code>, bir dəfəlik, Sonnet, yalnız Read/Glob/Grep, connector-suz.</li>
+  <li class="good"><span class="who cloud">Bulud</span> "Şimdi çalıştır" ilə dərhal işə salmaq olur. Nəticə: claude.ai/code/routines.</li>
+</ol>
+
+<!-- ============ 9 ============ -->
+<h2 id="etmedik">9. Nə etmədik (hələ)</h2>
+<table>
+  <tr><th>Nə</th><th>Niyə / qeyd</th><th>Nə vaxt</th></tr>
+  <tr><td>Worktree skripti (worktree + öz test DB + install + build, bir əmrlə)</td><td>Hər dəfə əllə 5–6 əmr; 006-nın əsl həlli də budur</td><td>Tezliklə</td></tr>
+  <tr><td>MCP xəta yolu (<code>toMcpErrorResponse</code>) <code>error.message</code> qaytarır</td><td>005-in follow-up-ı</td><td>Ayrıca ticket</td></tr>
+  <tr><td>Test DB kilidi (eyni DB-də ikinci <code>npm test</code> başlamasın)</td><td>005/006 follow-up</td><td>Ayrıca ticket</td></tr>
+  <tr><td>"Human review needed" (3/3) qolunu canlı görmək</td><td>Prinsip aydındır, məcburi deyil</td><td>İstəsən</td></tr>
+  <tr><td>Bulud agenti ilə real ticket (implement → push → PR)</td><td>İlk sınaq yalnız oxudu</td><td>Sonra</td></tr>
+  <tr><td><code>agent/webhook</code> branch-i</td><td>Köhnə demo</td><td>İstənilən vaxt</td></tr>
+  <tr><td>GET <code>/api/bookings</code> auth-suz, email-ləri göstərir</td><td>Follow-up</td><td>Sonra</td></tr>
+  <tr><td><code>npm audit</code> (8 zəiflik)</td><td>Mövzudan kənar</td><td>Ayrıca</td></tr>
+</table>
+
+<!-- ============ 10 ============ -->
+<h2 id="ders">10. Öyrəndiklərin</h2>
+<div class="grid2">
+  <div class="card"><h4>Worktree</h4><ul>
+    <li>1 ticket = 1 worktree = 1 branch = 1 Pull Request</li>
+    <li>Hazırlıq: <code>.env.test</code> + <code>npm install</code> + <code>npm ci --prefix client</code> (agent özü də edə bilər)</li>
+    <li>Silmək: <code>git worktree remove</code>; <code>--force</code>-dan əvvəl <code>git status</code></li>
+    <li>Squash-dan sonra branch <code>-D</code> ilə silinir</li>
+  </ul></div>
+  <div class="card"><h4>Ticket</h4><ul>
+    <li>AI yazır, <b>sən təsdiqləyirsən</b> (4 sual)</li>
+    <li>"Optional" olmaz: ya Scope, ya Follow-ups</li>
+    <li>Ticket-lər əvvəlcə <code>main</code>-də, ardıcıl nömrə ilə</li>
+    <li>Test ticket-i: "kod səhvdirsə dayan, düzəltmə"; "assertion silinməz"</li>
+  </ul></div>
+  <div class="card"><h4>Stop hook</h4><ul>
+    <li>Marker = "kod dəyişib, yoxlamaq lazımdır"</li>
+    <li>Yaşıl → marker silinir; qırmızı → agent davam edir (max 3)</li>
+    <li>3/3 → "Human review needed" (sonsuz dövr yoxdur)</li>
+    <li>Verified ticket = hook yaşıl + judge APPROVE</li>
+  </ul></div>
+  <div class="card"><h4>Judge</h4><ul>
+    <li>Fərqli şirkətlərin modelləri fərqli şeylər tapır</li>
+    <li>blocker/major → merge yox; minor/medium → qərar səndə</li>
+    <li>Düzəltmədiyini PR təsvirinə / Follow-ups-a yaz</li>
+    <li><b>Mutation test:</b> kodu sındır → test qırmızı olmalıdır</li>
+  </ul></div>
+  <div class="card"><h4>Paralel</h4><ul>
+    <li>Paralel ticket-lər eyni fayla toxunmamalıdır</li>
+    <li>Hər worktree-yə ayrıca test DB (Neon branch)</li>
+    <li>İkinci PR birincidən sonra "Able to merge"-mi, yoxla</li>
+    <li>Açıq <code>.env</code> tab-ı agentə gedir → bağla</li>
+  </ul></div>
+  <div class="card"><h4>Gecə və bulud</h4><ul>
+    <li><code>/loop</code> = taymer, sessiya açıq olmalıdır</li>
+    <li>Gecə qaçışı = bir uzun tapşırıq + Auto + yuxu Never; səhər hesabat → qərar → merge sən</li>
+    <li><code>/schedule</code> = bulud, kompüter bağlı ola bilər; GitHub App yalnız lazımi repo-ya</li>
+    <li>Agent heç vaxt merge etmir</li>
+  </ul></div>
+  <div class="card"><h4>Kontekst və xərc (5.5)</h4><ul>
+    <li>Token = agentin oxuyub yazdığı hər mətn</li>
+    <li>Compact = köhnə mesajlar xülasəyə çevrilir; vacib şeyi fayla yaz</li>
+    <li><code>/context</code> = nə qədər dolub, nə yer tutur</li>
+    <li>Prompt cache ~60 dəq: fasilədən sonrakı ilk mesaj bahadır</li>
+  </ul></div>
+  <div class="card"><h4>Flaky test</h4><ul>
+    <li>Bəzən sınan test hook-u təsadüfən qırmızı edir</li>
+    <li>Təxmin etmə: təkrarla (20×), log yaz, kök səbəbi sübut et</li>
+    <li>006-nın səbəbi: ortaq test DB</li>
+  </ul></div>
+</div>
+
+</div>
+</body>
+</html>
