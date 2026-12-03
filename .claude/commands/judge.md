@@ -12,7 +12,7 @@ Do NOT edit any files during this command.
 
 2. Run these two reviews (in parallel where possible):
    a. **Claude:** use the `code-reviewer` subagent.
-   b. **Codex (OpenAI),** if `codex` is on PATH:
+   b. **Codex (OpenAI),** if `codex --version` succeeds (do not use `which`; it misses Volta shims on Windows):
       `codex exec --sandbox read-only "You are a strict code reviewer. Review the changes in .claude/judge-diff.patch against the ticket in tickets/ or spec in openspec/ or docs/specs/. List only concrete bugs, security issues and missing tests as: severity | file:line | finding. End with APPROVE or REQUEST CHANGES."`
    If a CLI is missing or fails, note "not run: <reason>". Never pretend it ran.
 
