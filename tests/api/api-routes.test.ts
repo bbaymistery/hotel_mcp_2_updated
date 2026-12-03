@@ -230,6 +230,13 @@ describe('Express REST API Endpoints Integration Tests', () => {
   it('GET /api/bookings/:id returns 404 for non-existent booking', async () => {
     const res = await fetch(`${baseUrl}/api/bookings/bkg_non_existent_999`);
     expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({
+      error: {
+        code: 'BOOKING_NOT_FOUND',
+        message: "Booking with ID 'bkg_non_existent_999' was not found.",
+        details: { bookingId: 'bkg_non_existent_999' }
+      }
+    });
   });
 
   describe('GET /api/bookings pagination', () => {

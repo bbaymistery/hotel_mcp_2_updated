@@ -73,13 +73,7 @@ export function createBookingRouter(
       const booking = await bookingService.getBookingById(bookingId);
 
       if (!booking) {
-        res.status(404).json({
-          error: {
-            code: 'NOT_FOUND',
-            message: `Booking with ID '${bookingId}' was not found.`,
-          },
-        });
-        return;
+        throw AppError.bookingNotFound(bookingId);
       }
 
       const checkInStr = booking.check_in.toISOString().split('T')[0]!;
