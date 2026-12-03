@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { randomInt, randomUUID } from 'node:crypto';
 import type { Server } from 'node:http';
 import { getPrismaClient, disconnectPrisma } from '../../src/db/prisma.js';
 import { seedNeonRooms } from '../../prisma/seed.js';
@@ -134,46 +135,56 @@ describe('Express REST API Endpoints Integration Tests', () => {
   });
 
   it('POST /api/bookings handles idempotent replay and conflicts', async () => {
-    const idemKey = 'rest_idem_queen_' + Date.now();
+    // Unique key and a random 4-night window in 2040-2099 (no other test uses these years), so
+    // concurrent runs sharing one test database do not collide on room_queen_102 (ticket 006)
+    const idemKey = `rest_idem_queen_${randomUUID()}`;
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const start = Date.UTC(2040, 0, 1) + randomInt(0, 21_000) * DAY_MS;
+    const toIsoDate = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
     const payload = {
       room_id: 'room_queen_102',
       customer_name: 'Idem User',
       customer_email: 'idem.user@example.com',
-      check_in: '2029-08-20',
-      check_out: '2029-08-24',
+      check_in: toIsoDate(start),
+      check_out: toIsoDate(start + 4 * DAY_MS),
       guests: 2,
       idempotency_key: idemKey,
     };
 
-    const res1 = await fetch(`${baseUrl}/api/bookings`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    expect(res1.status).toBe(201);
-    const data1 = (await res1.json()) as { booking_id: string; is_idempotent_replay: boolean };
-    expect(data1.is_idempotent_replay).toBe(false);
+    try {
+      const res1 = await fetch(`${baseUrl}/api/bookings`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      expect(res1.status).toBe(201);
+      const data1 = (await res1.json()) as { booking_id: string; is_idempotent_replay: boolean };
+      expect(data1.is_idempotent_replay).toBe(false);
 
-    // Exact replay -> returns 200 OK with same booking
-    const res2 = await fetch(`${baseUrl}/api/bookings`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    expect(res2.status).toBe(200);
-    const data2 = (await res2.json()) as { booking_id: string; is_idempotent_replay: boolean };
-    expect(data2.is_idempotent_replay).toBe(true);
-    expect(data2.booking_id).toBe(data1.booking_id);
+      // Exact replay -> returns 200 OK with same booking
+      const res2 = await fetch(`${baseUrl}/api/bookings`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      expect(res2.status).toBe(200);
+      const data2 = (await res2.json()) as { booking_id: string; is_idempotent_replay: boolean };
+      expect(data2.is_idempotent_replay).toBe(true);
+      expect(data2.booking_id).toBe(data1.booking_id);
 
-    // Mismatched payload with same idempotency key -> returns 409 IDEMPOTENCY_CONFLICT
-    const res3 = await fetch(`${baseUrl}/api/bookings`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...payload, guests: 3 }),
-    });
-    expect(res3.status).toBe(409);
-    const data3 = (await res3.json()) as { error: { code: string } };
-    expect(data3.error.code).toBe('IDEMPOTENCY_CONFLICT');
+      // Mismatched payload with same idempotency key -> returns 409 IDEMPOTENCY_CONFLICT
+      const res3 = await fetch(`${baseUrl}/api/bookings`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...payload, guests: 3 }),
+      });
+      expect(res3.status).toBe(409);
+      const data3 = (await res3.json()) as { error: { code: string } };
+      expect(data3.error.code).toBe('IDEMPOTENCY_CONFLICT');
+    } finally {
+      // Remove only the row this test created; never touch another run's bookings
+      await prisma.booking.deleteMany({ where: { idempotency_key: idemKey } });
+    }
   });
 
   it('POST /api/bookings respects Idempotency-Key HTTP header for retries', async () => {
