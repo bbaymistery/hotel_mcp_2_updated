@@ -2,6 +2,8 @@ import type { Request, Response, NextFunction } from 'express';
 import { ZodError } from 'zod';
 import { AppError } from '../../errors/app-error.js';
 
+const GENERIC_INTERNAL_MESSAGE = 'An unexpected error occurred.';
+
 export function apiErrorHandler(
   err: unknown,
   _req: Request,
@@ -48,6 +50,19 @@ export function apiErrorHandler(
         statusCode = 500;
     }
 
+    if (statusCode === 500) {
+      // Never expose internal details to clients; keep them in the server log.
+      console.error('[API Error]', err);
+      res.status(500).json({
+        error: {
+          code: err.code,
+          message: GENERIC_INTERNAL_MESSAGE,
+          details: null
+        }
+      });
+      return;
+    }
+
     res.status(statusCode).json({
       error: {
         code: err.code,
@@ -58,12 +73,11 @@ export function apiErrorHandler(
     return;
   }
 
-  const message = err instanceof Error ? err.message : 'An unexpected error occurred.';
   console.error('[API Error]', err);
   res.status(500).json({
     error: {
       code: 'INTERNAL_ERROR',
-      message
+      message: GENERIC_INTERNAL_MESSAGE
     }
   });
 }
