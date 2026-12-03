@@ -15,8 +15,8 @@ Məqsəd: BOS.pro işinin iş axınını (ticket → agent → loop → judge �
 | 4 | Paralel: 2 worktree, 2 agent, 2 test DB (003 + 004) — bax `paralel-agent.md` | ✅ |
 | 5 | Gecə: `/loop` ✅ · gecə qaçışı ✅ (005 + 006 merge) · `/schedule` buludda ✅ (`ticket-summary-test`) | ✅ |
 | 5.5 | [Agent xərci və kontekst (token, sonsuz loop limiti, kontekst sıxılması)](5.5-token-istifadesi.md) | ✅ |
-| **6** | **Backend əsasları** (bu layihənin kodu üzərində): 6.1 bir sorğunun yolu (Express → router → zod → service → Prisma → Postgres) · 6.2 Postgres + Prisma (schema, migration, EXCLUDE) · 6.3 transaction · 6.4 webhooks + outbox + retry + idempotency | ⏳ **növbəti** |
-| 6.5 | **Supabase** (elanda var): Postgres + Auth + RLS + Realtime + Storage + Edge Functions, Neon + Prisma ilə fərqi, kiçik məşq | ⏳ |
+| **6** | [**Backend əsasları**](6-backend.md) (bu layihənin kodu üzərində): 6.1 bir sorğunun yolu (Express → router → zod → service → Prisma → Postgres) ✅ · 6.2 Postgres + Prisma (schema, migration, EXCLUDE) ✅ · 6.3 transaction ✅ · 6.4 webhooks + outbox + retry + idempotency ✅ | ✅ |
+| **6.5** | **Supabase** (elanda var): Postgres + Auth + RLS + Realtime + Storage + Edge Functions, Neon + Prisma ilə fərqi, kiçik məşq | ⏳ **növbəti** |
 | 7 | Marketing domeni: terminlər (CPA, CTR, CPC, CPM, CR, ROAS, LTV), A/B test, dövr "hipotez → işə salma → metrik → yeni eksperiment" | ⏳ |
 | 7.1 | **Reklam API-ləri** (kodsuz, struktur): Meta Marketing API + Google Ads API — kampaniya → reklam seti → reklam; OAuth ilə hesab bağlamaq; metrik çəkmək | ⏳ |
 | 7.2 | 🔴 **Vizual workflow builder: React Flow (xyflow)** — node, əlaqə, drag & drop (elanda: "визуальный конструктор воркфлоу") | ⏳ |
@@ -90,3 +90,6 @@ Məqsəd: BOS.pro işinin iş axınını (ticket → agent → loop → judge �
 - Follow-up: MCP xəta yolu (`toMcpErrorResponse`) də `error.message` qaytarır
 - Follow-up: eyni test DB-də iki `npm test` üst-üstə düşəndə testlər sınır → kilid lazımdır
 - `npm audit`: 8 zəiflik
+- Follow-up (6.4): webhook retry yalnız server açılanda işləyir — periodik worker yoxdur
+- Follow-up (6.4): receiver dedupe RAM-da; çox instance üçün `FOR UPDATE SKIP LOCKED`
+- Follow-up (6.1): `booking.service.ts`-də `any` (`lockedRooms`, `catch`)
