@@ -4,6 +4,7 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 export type ErrorCode =
   | 'INVALID_INPUT'
   | 'ROOM_NOT_FOUND'
+  | 'BOOKING_NOT_FOUND'
   | 'ROOM_INACTIVE'
   | 'CAPACITY_EXCEEDED'
   | 'ROOM_UNAVAILABLE'
@@ -29,6 +30,12 @@ export class AppError extends Error {
 
   public static roomNotFound(roomId: string): AppError {
     return new AppError('ROOM_NOT_FOUND', `Room with ID '${roomId}' was not found.`, { roomId });
+  }
+
+  public static bookingNotFound(bookingId: string): AppError {
+    return new AppError('BOOKING_NOT_FOUND', `Booking with ID '${bookingId}' was not found.`, {
+      bookingId
+    });
   }
 
   public static roomInactive(roomId: string, status: string): AppError {

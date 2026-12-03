@@ -31,6 +31,7 @@ export function apiErrorHandler(
         statusCode = 400;
         break;
       case 'ROOM_NOT_FOUND':
+      case 'BOOKING_NOT_FOUND':
         statusCode = 404;
         break;
       case 'ROOM_INACTIVE':
