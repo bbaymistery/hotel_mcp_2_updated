@@ -93,4 +93,58 @@ describe('BookingService list/get queries', () => {
 
     expect(booking).toBeNull();
   });
+
+  describe('listBookings id tiebreaker for equal created_at', () => {
+    // Insertion order differs from id order, so [c, b, a] can only come from the id tiebreaker,
+    // not from insertion (heap) order or its reverse
+    const tieIds = ['bkg_tiebreak_b', 'bkg_tiebreak_c', 'bkg_tiebreak_a'] as const;
+
+    // Inserted directly: through the API two bookings never share a created_at
+    async function insertTiedBookings(): Promise<void> {
+      // Slightly in the future so these rows are the newest in the DB. Not far in the future:
+      // if a run dies before cleanup, leftover rows stop being "newest" within minutes
+      const sharedCreatedAt = new Date(Date.now() + 10 * 60 * 1000);
+      const customer = await prisma.customer.upsert({
+        where: { email: 'query.tester@example.com' },
+        update: {},
+        create: { id: 'cus_tiebreak', name: 'Query Tester', email: 'query.tester@example.com' },
+      });
+      for (const [i, id] of tieIds.entries()) {
+        const day = 2 + i * 3;
+        await prisma.booking.create({
+          data: {
+            id,
+            room_id: 'room_deluxe_101',
+            customer_id: customer.id,
+            check_in: new Date(`2030-03-${String(day).padStart(2, '0')}T00:00:00.000Z`),
+            check_out: new Date(`2030-03-${String(day + 2).padStart(2, '0')}T00:00:00.000Z`),
+            guests: 1,
+            total_price_cents: 10000,
+            created_at: sharedCreatedAt,
+          },
+        });
+      }
+    }
+
+    it('orders bookings with the same created_at by id desc', async () => {
+      await insertTiedBookings();
+
+      const { bookings } = await bookingService.listBookings({ limit: 3, offset: 0 });
+
+      expect(bookings.map((b) => b.id)).toEqual(['bkg_tiebreak_c', 'bkg_tiebreak_b', 'bkg_tiebreak_a']);
+    });
+
+    it('keeps pages stable across offsets when created_at ties', async () => {
+      await insertTiedBookings();
+
+      const page1 = await bookingService.listBookings({ limit: 2, offset: 0 });
+      const page2 = await bookingService.listBookings({ limit: 2, offset: 2 });
+      const page1Ids = page1.bookings.map((b) => b.id);
+      const page2Ids = page2.bookings.map((b) => b.id);
+
+      expect(page1Ids).toEqual(['bkg_tiebreak_c', 'bkg_tiebreak_b']);
+      expect(page2Ids[0]).toBe('bkg_tiebreak_a');
+      expect(page1Ids.filter((id) => page2Ids.includes(id))).toEqual([]);
+    });
+  });
 });
