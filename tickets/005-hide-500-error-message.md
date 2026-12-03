@@ -45,3 +45,7 @@ generic message; the real error is still logged on the server.
 
 ## Follow-ups
 - MCP path: `toMcpErrorResponse` also returns `error.message` for unexpected errors (via `AppError.from`).
+  Needs its own ticket.
+- Test DB isolation: two `npm test` runs that overlap on the same `.env.test` database fail count-based
+  assertions (`api-routes` pagination, `booking-service-queries` offset). Make a second run fail fast, or take a
+  lock, when the test DB is already in use.
