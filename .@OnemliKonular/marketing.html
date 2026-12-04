@@ -19,6 +19,7 @@
   table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 15px; }
   th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
   th { background: var(--th); }
+  blockquote { margin: 10px 0; padding: 8px 14px; border-left: 4px solid var(--accent); background: var(--code); border-radius: 6px; }
   hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
   ul, ol { padding-left: 22px; }
   .rule { background:var(--rule); border-left: 4px solid var(--good); padding: 10px 14px; border-radius: 6px; }
@@ -147,25 +148,69 @@ Klik hələ konversiya deyil — adam sadəcə səhifəyə gəldi; konversiya = 
 <p>Məs.: CTR 2% → 3% olsa, CPA $20 → <strong>$13.3</strong>. Heç büdcəyə toxunmadan.</p>
 
 <h2>4. A/B test</h2>
-<p><strong>Nədir:</strong> eyni anda iki variant (A və B), trafik təsadüfi yarı-yarıya bölünür, <strong>yalnız bir şey</strong> fərqlənir. Hansı yaxşıdır — rəqəm deyir.</p>
-<p><strong>Qaydalar:</strong></p>
+<p><strong>Nədir:</strong> eyni anda iki variant işə salırsan: <strong>A</strong> (hazırkı, köhnə) və <strong>B</strong> (yeni ideya). Gələn trafik <strong>təsadüfi</strong> yarı-yarıya bölünür: hər yeni adam ya A-nı, ya B-ni görür. İki variant arasında <strong>yalnız bir şey</strong> fərqlənir. Hansının yaxşı olduğunu fikir yox, <strong>rəqəm</strong> deyir.</p>
+
+<p><strong>Niyə "eyni anda" və "təsadüfi"?</strong></p>
+<ul>
+  <li>Bu həftə A-nı, gələn həftə B-ni göstərsən, fərq variantdan yox, <strong>həftədən</strong> ola bilər (bayram, maaş günü, hava, rəqibin endirimi).</li>
+  <li>A-nı mobil istifadəçilərə, B-ni kompüterdəkilərə göstərsən, fərq <strong>auditoriyadan</strong> ola bilər.</li>
+  <li>Təsadüfi bölmə iki qrupu "orta hesabla eyni" edir → qalan yeganə fərq variantın özüdür.</li>
+</ul>
+
+<p><strong>Qaydalar (hər birinin səbəbi ilə):</strong></p>
 <ol>
-  <li><strong>Bir dəyişən:</strong> yalnız başlıq və ya yalnız video. İkisi birdən dəyişsə — nəyin işlədiyini bilmirsən.</li>
-  <li><strong>Əvvəlcədən metrik seç:</strong> "CR-ə baxacağıq" (sonra uyğun olanı seçmək = aldatmaq).</li>
-  <li><strong>Kifayət qədər data:</strong> az klikdə fərq təsadüf ola bilər.</li>
-  <li><strong>Erkən dayandırma:</strong> hər saat baxıb "B qabaqdadır, bitirdik" demək → səhv qərar (peeking).</li>
+  <li><strong>Bir dəyişən:</strong> yalnız başlıq və ya yalnız video. Həm başlığı, həm videonu dəyişsən və B qazansa — hansının işlədiyini bilmirsən, növbəti testə heç nə öyrənmədən keçirsən.</li>
+  <li><strong>Metriki əvvəlcədən seç:</strong> test başlamazdan yazırsan: "əsas metrik CR-dir". Sonra 10 metrikə baxıb B hansında qabaqdadırsa onu seçmək = özünü aldatmaq: 10 metrikdən birində təsadüfən "fərq" çıxması çox asandır.</li>
+  <li><strong>Kifayət qədər data:</strong> az data-da təsadüf böyük görünür. Məs.: A — 20 klikdən 1 alış (5%), B — 20 klikdən 2 alış (10%) → "B 2 qat yaxşıdır!" Amma bu sadəcə <strong>1 əlavə adamdır</strong>. Nə qədər data lazım olduğu test başlamazdan hesablanır (aşağıda).</li>
+  <li><strong>Erkən dayandırma yoxdur (peeking):</strong> hər saat baxıb B qabaqda olan ilk anda "bitirdik" desən, gec-tez təsadüfi bir sıçrayışda dayanacaqsan → səhv qərar. Müddət və data həcmi əvvəlcədən təyin olunur, o həddə çatana qədər qərar verilmir.</li>
+  <li><strong>Ən azı tam bir həftə:</strong> insanlar həftə içi və həftə sonu fərqli davranır. Test 2–3 gündə bitsə, həftənin yalnız bir hissəsini ölçmüş olursan.</li>
 </ol>
+
 <p><strong>Statistik əhəmiyyət — nümunə:</strong></p>
 <table>
   <tr><th></th><th>Klik</th><th>Konversiya</th><th>CR</th></tr>
   <tr><td>A</td><td>2 000</td><td>50</td><td>2.5%</td></tr>
   <tr><td>B</td><td>2 000</td><td>70</td><td>3.5%</td></tr>
 </table>
-<p>B "+40% yaxşı" görünür. Amma hesablasaq (iki nisbət z-testi): z ≈ 1.85, <strong>p ≈ 0.06</strong> → 95% əminlik həddinə (p &lt; 0.05) <strong>çatmır</strong>. Yəni bu fərq hələ <strong>təsadüf ola bilər</strong> → testi davam etdir, daha çox data topla.</p>
-<p><strong>p-value sadə dillə:</strong> "Əslində fərq yoxdursa, bu qədər fərqi təsadüfən görmək ehtimalı." 0.05-dən kiçik → "çox güman ki, həqiqi fərqdir".</p>
+<p>B "+40% yaxşı" görünür (3.5 ÷ 2.5 = 1.4). Sual budur: <strong>bu fərq həqiqidir, yoxsa təsadüf?</strong></p>
+
+<p><strong>Hesab addım-addım (iki nisbət z-testi):</strong></p>
+<ol>
+  <li>Ümumi CR (iki variant birlikdə): (50 + 70) ÷ (2 000 + 2 000) = 120 ÷ 4 000 = <strong>3%</strong></li>
+  <li>Standart xəta — "təsadüfi tərpənmənin" normal ölçüsü: √(0.03 × 0.97 × (1/2 000 + 1/2 000)) ≈ <strong>0.0054</strong> (≈ 0.54 faiz bəndi)</li>
+  <li>z = fərq ÷ standart xəta = (0.035 − 0.025) ÷ 0.0054 ≈ <strong>1.85</strong></li>
+  <li>z = 1.85 → <strong>p ≈ 0.06</strong></li>
+</ol>
+<p>Mənası: fərq (1 faiz bəndi) adi təsadüfi tərpənmədən cəmi 1.85 dəfə böyükdür. 95% əminlik üçün ən azı <strong>≈ 1.96</strong> lazımdır (p &lt; 0.05). <strong>Çatmır</strong> → bu fərq hələ <strong>təsadüf ola bilər</strong> → testi davam etdir, daha çox data topla.</p>
+
+<p><strong>Data artanda nə olur:</strong> eyni CR-lər (2.5% və 3.5%) hər variantda <strong>3 000 klikdə</strong> alınsaydı: z ≈ 2.27, <strong>p ≈ 0.02</strong> → artıq əhəmiyyətlidir. Fərq eyni qaldı, amma data çoxaldıqca onun təsadüf olma ehtimalı azalır.</p>
+
+<p><strong>Nə qədər data lazımdır (təxmini, 95% əminlik və 80% güclə):</strong></p>
+<table>
+  <tr><th>Tutmaq istədiyin fərq</th><th>Hər variantda lazım olan klik</th></tr>
+  <tr><td>CR 2.5% → 3.5% (böyük fərq)</td><td>≈ 4 600</td></tr>
+  <tr><td>CR 2.5% → 2.75% (kiçik fərq)</td><td>≈ 64 000</td></tr>
+</table>
+<p>Fərq nə qədər kiçikdirsə, onu təsadüfdən ayırmaq üçün bir o qədər çox data lazımdır.</p>
+
+<p><strong>p-value sadə dillə:</strong> "Əgər əslində A ilə B arasında heç bir fərq yoxdursa, bu qədər (və ya daha böyük) fərqi sırf təsadüfən görmək ehtimalı."</p>
+<ul>
+  <li>p = 0.06 → fərq olmasa belə, belə nəticəni 100 testdən ~6-da görərdin. Az deyil.</li>
+  <li>p &lt; 0.05 → 100-dən 5-dən az → "çox güman ki, həqiqi fərqdir".</li>
+  <li>p-value <strong>fərqin nə qədər böyük olduğunu demir</strong>, yalnız təsadüf olma ehtimalını deyir. Kiçik p + kiçik fərq = həqiqi, amma biznes üçün əhəmiyyətsiz ola bilər.</li>
+</ul>
+
+<p><strong>Test bitəndə 3 mümkün nəticə:</strong></p>
+<table>
+  <tr><th>Nəticə</th><th>Nə edirsən</th></tr>
+  <tr><td><strong>B qazandı</strong> (p &lt; 0.05, B daha yaxşı)</td><td>B-ni hamıya göstər; yeni "A" artıq B-dir</td></tr>
+  <tr><td><strong>A qazandı</strong> (p &lt; 0.05, A daha yaxşı)</td><td>A qalır; B-nin niyə uduzduğunu yaz</td></tr>
+  <tr><td><strong>Fərq yoxdur</strong> (p ≥ 0.05)</td><td>Bu da nəticədir: "bu dəyişiklik təsir etmir" → daha ucuz/sadə variantı saxla, növbəti hipotezə keç</td></tr>
+</table>
 
 <h2>5. Eksperiment dövrü (pilotun məqsədi)</h2>
 <pre>Hipotez → İşə salma → Metrik → Qərar → Yeni hipotez → ...</pre>
+<p><strong>Əsas fikir:</strong> marketing təxmin oyunu deyil, ardıcıl eksperimentlərdir. Hər dövr bir suala cavab verir və növbəti sualı doğurur. Uduzan test də faydalıdır — nəyin işləmədiyini öyrədir.</p>
 <table>
   <tr><th>Addım</th><th>Nümunə</th></tr>
   <tr><td><strong>Hipotez</strong></td><td>"Video kreativ statik şəkildən CTR-i artıracaq, çünki auditoriya gəncdir"</td></tr>
@@ -174,15 +219,100 @@ Klik hələ konversiya deyil — adam sadəcə səhifəyə gəldi; konversiya = 
   <tr><td><strong>Qərar</strong></td><td>B qazandı (p &lt; 0.05) → B-ni saxla; uduzdu → səbəbini yaz</td></tr>
   <tr><td><strong>Yeni hipotez</strong></td><td>"İlk 3 saniyədə qiymət göstərən video CR-i artıracaq"</td></tr>
 </table>
+
+<h3>Addımlar ətraflı</h3>
+<p><strong>1. Hipotez</strong> — yoxlanıla bilən fərziyyə. Yaxşı hipotezin formatı:</p>
+<blockquote>"Əgər <strong>[nəyi dəyişsək]</strong>, <strong>[hansı metrik]</strong> <strong>[nə qədər]</strong> dəyişəcək, çünki <strong>[səbəb]</strong>."</blockquote>
+<ul>
+  <li>❌ Pis: "Video daha yaxşıdır." (nədə yaxşı? necə ölçəcəyik?)</li>
+  <li>✅ Yaxşı: "Əgər statik şəkli videoya dəyişsək, CTR 2%-dən ən azı 2.5%-ə qalxacaq, çünki auditoriya 18–25 yaşlıdır və videoya daha çox reaksiya verir."</li>
+</ul>
+<p>"Çünki" hissəsi vacibdir: test uduzsa, auditoriya haqqında fikrini düzəldirsən.</p>
+
+<p><strong>2. İşə salma</strong> — testin "müqaviləsi" əvvəlcədən yazılır:</p>
+<ul>
+  <li>variantlar: A = şəkil, B = video (qalan hər şey eyni: mətn, auditoriya, landing)</li>
+  <li>trafik: 50 / 50, təsadüfi</li>
+  <li>büdcə: $500 / variant</li>
+  <li>müddət: 7 gün (tam həftə)</li>
+  <li>əsas metrik: CTR; köməkçi metrik: CPA</li>
+  <li>dayandırma qaydası: 7 gün bitənə qədər qərar yoxdur</li>
+</ul>
+
+<p><strong>3. Metrik</strong> — data toplanır, hər variant üçün CTR, CPA və p-value hesablanır. Qərar <strong>əsas metrikə</strong> görə verilir. Köməkçi metrik "qoruyucu"dur: məs. CTR artıb, amma CPA kəskin pisləşibsə — klik gəlir, alış gəlmir → bu qələbə deyil.</p>
+
+<p><strong>4. Qərar</strong> — yuxarıdakı 3 nəticədən biri. Hər halda <strong>səbəb yazılır</strong>: "B qazandı, çünki …" / "B uduzdu, ehtimalən çünki …". Bu qeydlər komandanın yaddaşıdır: eyni səhv testi bir də təkrarlamırsan.</p>
+
+<p><strong>5. Yeni hipotez</strong> — nəticədən çıxır:</p>
+<ul>
+  <li>Video qazandısa → "İlk 3 saniyədə qiyməti göstərən video CR-i artıracaq" (qazananı daha da yaxşılaşdır).</li>
+  <li>Video uduzdusa → "Problem formatda deyil, mesajdadır: endirimi vurğulayan şəkil CTR-i artıracaq".</li>
+</ul>
+
 <p>Elanda: "Замкнуть цикл «гипотеза — запуск — метрики — новый эксперимент»". Yəni agentlər bu dövrü <strong>avtomatik</strong> fırlatmalıdır, sən isə nəticəyə və qərarlara cavabdehsən.</p>
+
+<p><strong>Kim nə edir:</strong></p>
+<table>
+  <tr><th>Agentlər (avtomatik)</th><th>Sən (insan)</th></tr>
+  <tr><td>variant yaradır (kreativ, landing, auditoriya)</td><td>hansı hipotezlərin yoxlanacağını təsdiqləyirsən</td></tr>
+  <tr><td>testi işə salır, büdcəni bölür</td><td>büdcə və risk limitlərini qoyursan</td></tr>
+  <tr><td>metrikləri toplayır, p-value hesablayır</td><td>nəticəni yoxlayır, qərarı təsdiqləyirsən</td></tr>
+  <tr><td>növbəti hipotezi təklif edir</td><td>brend, hüquqi və etik sərhədlərə cavabdehsən</td></tr>
+</table>
 
 <h2>6. Data modelinə necə çevrilir (8-ci addım üçün)</h2>
 <pre>projects     (müştəri / brend)
   └ experiments  (hipotez, metrik, status: draft → running → done, qərar)
        └ variants    (A, B: kreativ, landing, auditoriya)
             └ metrics     (gün üzrə: impressions, clicks, conversions, spend, revenue)</pre>
-<p>CPA, CTR, ROAS <strong>saxlanmır</strong> — <code>metrics</code>-dən <strong>hesablanır</strong> (xam rəqəmlər saxlanır, nisbətlər hesablanır).
-Pul yenə <strong>sentlə</strong> (integer), bizim layihədəki kimi.</p>
+<p>Əlaqə: bir project → çox experiment; bir experiment → çox variant (adətən 2); bir variant → çox <code>metrics</code> sətri (hər gün bir).</p>
+
+<p><strong>Hər cədvəl nəyi saxlayır:</strong></p>
+<table>
+  <tr><th>Cədvəl</th><th>Nədir</th><th>Əsas sahələr</th></tr>
+  <tr><td><code>projects</code></td><td>müştəri / brend; hər şey ona aiddir</td><td><code>id</code>, <code>name</code></td></tr>
+  <tr><td><code>experiments</code></td><td>bir hipotez = bir eksperiment</td><td><code>id</code>, <code>project_id</code>, <code>hypothesis</code>, <code>primary_metric</code> (məs. <code>ctr</code>), <code>status</code>, <code>decision</code>, <code>started_at</code>, <code>ended_at</code></td></tr>
+  <tr><td><code>variants</code></td><td>eksperimentin A, B variantları</td><td><code>id</code>, <code>experiment_id</code>, <code>name</code> (<code>A</code> / <code>B</code>), <code>creative</code>, <code>landing_url</code>, <code>audience</code></td></tr>
+  <tr><td><code>metrics</code></td><td>variantın <strong>gündəlik xam</strong> rəqəmləri</td><td><code>variant_id</code>, <code>date</code>, <code>impressions</code>, <code>clicks</code>, <code>conversions</code>, <code>spend_cents</code>, <code>revenue_cents</code></td></tr>
+</table>
+<p><code>metrics</code>-də bir variant üçün bir gündə <strong>bir sətir</strong> olur: (<code>variant_id</code>, <code>date</code>) unikal olmalıdır — eyni günü iki dəfə yazmaq rəqəmləri ikiqat sayar.</p>
+
+<p><strong>Status axını:</strong></p>
+<ul>
+  <li><code>draft</code> — hazırlanır, hələ pul xərclənmir</li>
+  <li><code>running</code> — trafik gedir, <code>metrics</code> hər gün yazılır</li>
+  <li><code>done</code> — bitdi, <code>decision</code> doldurulur (B qazandı / A qazandı / fərq yoxdur + səbəb)</li>
+</ul>
+
+<p><strong>CPA, CTR, ROAS saxlanmır</strong> — <code>metrics</code>-dən <strong>hesablanır</strong> (xam rəqəmlər saxlanır, nisbətlər hesablanır). Səbəbi 2-dir:</p>
+<ol>
+  <li><strong>Ziddiyyət:</strong> <code>clicks</code> düzəldilsə (məs. bot klikləri silindi), saxlanmış CTR köhnə qalır → bazada iki "həqiqət" olur.</li>
+  <li><strong>Faizləri ortalamaq olmaz:</strong></li>
+</ol>
+<table>
+  <tr><th>Gün</th><th>Göstərilmə</th><th>Klik</th><th>CTR</th></tr>
+  <tr><td>1</td><td>1 000</td><td>50</td><td>5%</td></tr>
+  <tr><td>2</td><td>9 000</td><td>90</td><td>1%</td></tr>
+</table>
+<ul>
+  <li>❌ Səhv: (5% + 1%) ÷ 2 = <strong>3%</strong></li>
+  <li>✅ Düz: (50 + 90) ÷ (1 000 + 9 000) = 140 ÷ 10 000 = <strong>1.4%</strong></li>
+</ul>
+<p>Ona görə həmişə <strong>əvvəl xam rəqəmləri topla, sonra böl</strong>.</p>
+
+<p><strong>Hesablama nümunəsi (SQL):</strong></p>
+<pre>SELECT
+  v.name,
+  SUM(m.clicks)::float        / NULLIF(SUM(m.impressions), 0)  AS ctr,
+  SUM(m.spend_cents)          / NULLIF(SUM(m.conversions), 0)  AS cpa_cents,
+  SUM(m.revenue_cents)::float / NULLIF(SUM(m.spend_cents), 0)  AS roas
+FROM variants v
+JOIN metrics m ON m.variant_id = v.id
+WHERE v.experiment_id = $1
+GROUP BY v.name;</pre>
+<p><code>NULLIF(..., 0)</code> sıfıra bölmənin qarşısını alır: hələ konversiya yoxdursa CPA = <code>NULL</code> olur, xəta yox.</p>
+
+<p>Pul yenə <strong>sentlə</strong> (integer), bizim layihədəki kimi: $1 000 → <code>spend_cents = 100000</code>. Float-da <code>0.1 + 0.2 ≠ 0.3</code> problemi pul hesabını korlayır.</p>
 
 <h2>Yadda saxla</h2>
 <ul>
@@ -290,25 +420,69 @@ A click is not a conversion yet — the person only reached the page; conversion
 <p>E.g.: if CTR goes 2% → 3%, CPA goes $20 → <strong>$13.3</strong>. Without touching the budget at all.</p>
 
 <h2>4. A/B test</h2>
-<p><strong>What it is:</strong> two variants (A and B) at the same time, traffic is split randomly 50/50, and <strong>only one thing</strong> differs. Which one is better — the numbers tell you.</p>
-<p><strong>Rules:</strong></p>
+<p><strong>What it is:</strong> you run two variants at the same time: <strong>A</strong> (the current, old one) and <strong>B</strong> (the new idea). Incoming traffic is split <strong>randomly</strong> 50/50: each new person sees either A or B. <strong>Only one thing</strong> differs between the two variants. Which one is better is decided by <strong>numbers</strong>, not opinions.</p>
+
+<p><strong>Why "at the same time" and "randomly"?</strong></p>
+<ul>
+  <li>If you show A this week and B next week, the difference may come from <strong>the week</strong>, not the variant (holiday, payday, weather, a competitor's sale).</li>
+  <li>If you show A to mobile users and B to desktop users, the difference may come from <strong>the audience</strong>.</li>
+  <li>Random splitting makes both groups "the same on average" → the only remaining difference is the variant itself.</li>
+</ul>
+
+<p><strong>Rules (each with its reason):</strong></p>
 <ol>
-  <li><strong>One variable:</strong> only the headline, or only the video. If both change at once — you don't know what worked.</li>
-  <li><strong>Pick the metric in advance:</strong> "we will look at CR" (picking whichever looks good afterwards = cheating).</li>
-  <li><strong>Enough data:</strong> with few clicks, a difference can be pure chance.</li>
-  <li><strong>Stopping early:</strong> checking every hour and saying "B is ahead, we're done" → wrong decision (peeking).</li>
+  <li><strong>One variable:</strong> only the headline, or only the video. If you change both the headline and the video and B wins — you don't know which one worked, and you move to the next test having learned nothing.</li>
+  <li><strong>Pick the metric in advance:</strong> before the test starts you write down: "the primary metric is CR". Looking at 10 metrics afterwards and picking whichever one B leads in = fooling yourself: it is very easy for one of 10 metrics to show a "difference" by chance.</li>
+  <li><strong>Enough data:</strong> with little data, chance looks big. E.g.: A — 1 purchase from 20 clicks (5%), B — 2 purchases from 20 clicks (10%) → "B is 2× better!" But that is just <strong>1 extra person</strong>. How much data you need is calculated before the test starts (see below).</li>
+  <li><strong>No early stopping (peeking):</strong> if you check every hour and say "we're done" the first moment B is ahead, sooner or later you will stop on a random spike → wrong decision. Duration and data volume are set in advance, and no decision is made until they are reached.</li>
+  <li><strong>At least one full week:</strong> people behave differently on weekdays and weekends. If the test ends in 2–3 days, you have measured only part of the week.</li>
 </ol>
+
 <p><strong>Statistical significance — example:</strong></p>
 <table>
   <tr><th></th><th>Clicks</th><th>Conversions</th><th>CR</th></tr>
   <tr><td>A</td><td>2 000</td><td>50</td><td>2.5%</td></tr>
   <tr><td>B</td><td>2 000</td><td>70</td><td>3.5%</td></tr>
 </table>
-<p>B looks "+40% better". But if we calculate (two-proportion z-test): z ≈ 1.85, <strong>p ≈ 0.06</strong> → it <strong>does not reach</strong> the 95% confidence threshold (p &lt; 0.05). So this difference <strong>could still be chance</strong> → keep the test running, collect more data.</p>
-<p><strong>p-value in plain words:</strong> "If there is actually no difference, the probability of seeing a difference this big by chance." Below 0.05 → "most likely a real difference".</p>
+<p>B looks "+40% better" (3.5 ÷ 2.5 = 1.4). The question is: <strong>is this difference real, or chance?</strong></p>
+
+<p><strong>The calculation step by step (two-proportion z-test):</strong></p>
+<ol>
+  <li>Overall CR (both variants together): (50 + 70) ÷ (2 000 + 2 000) = 120 ÷ 4 000 = <strong>3%</strong></li>
+  <li>Standard error — the normal size of "random wobble": √(0.03 × 0.97 × (1/2 000 + 1/2 000)) ≈ <strong>0.0054</strong> (≈ 0.54 percentage points)</li>
+  <li>z = difference ÷ standard error = (0.035 − 0.025) ÷ 0.0054 ≈ <strong>1.85</strong></li>
+  <li>z = 1.85 → <strong>p ≈ 0.06</strong></li>
+</ol>
+<p>Meaning: the difference (1 percentage point) is only 1.85 times bigger than ordinary random wobble. 95% confidence needs at least <strong>≈ 1.96</strong> (p &lt; 0.05). <strong>It does not reach it</strong> → this difference <strong>could still be chance</strong> → keep the test running, collect more data.</p>
+
+<p><strong>What happens as data grows:</strong> if the same CRs (2.5% and 3.5%) came from <strong>3 000 clicks</strong> per variant: z ≈ 2.27, <strong>p ≈ 0.02</strong> → now it is significant. The difference stayed the same, but with more data the chance that it is luck gets smaller.</p>
+
+<p><strong>How much data you need (rough, at 95% confidence and 80% power):</strong></p>
+<table>
+  <tr><th>Difference you want to detect</th><th>Clicks needed per variant</th></tr>
+  <tr><td>CR 2.5% → 3.5% (big difference)</td><td>≈ 4 600</td></tr>
+  <tr><td>CR 2.5% → 2.75% (small difference)</td><td>≈ 64 000</td></tr>
+</table>
+<p>The smaller the difference, the more data you need to tell it apart from chance.</p>
+
+<p><strong>p-value in plain words:</strong> "If there is actually no difference between A and B, the probability of seeing a difference this big (or bigger) purely by chance."</p>
+<ul>
+  <li>p = 0.06 → even with no real difference, you would see a result like this in ~6 out of 100 tests. That is not small.</li>
+  <li>p &lt; 0.05 → fewer than 5 out of 100 → "most likely a real difference".</li>
+  <li>The p-value <strong>does not say how big the difference is</strong>, only how likely it is to be chance. Small p + small difference = real, but possibly unimportant for the business.</li>
+</ul>
+
+<p><strong>3 possible outcomes when the test ends:</strong></p>
+<table>
+  <tr><th>Outcome</th><th>What you do</th></tr>
+  <tr><td><strong>B won</strong> (p &lt; 0.05, B is better)</td><td>Show B to everyone; B becomes the new "A"</td></tr>
+  <tr><td><strong>A won</strong> (p &lt; 0.05, A is better)</td><td>Keep A; write down why B lost</td></tr>
+  <tr><td><strong>No difference</strong> (p ≥ 0.05)</td><td>That is a result too: "this change has no effect" → keep the cheaper/simpler variant, move to the next hypothesis</td></tr>
+</table>
 
 <h2>5. The experiment cycle (the pilot's goal)</h2>
 <pre>Hypothesis → Launch → Metrics → Decision → New hypothesis → ...</pre>
+<p><strong>Core idea:</strong> marketing is not a guessing game, it is a series of experiments. Each cycle answers one question and raises the next one. A losing test is useful too — it teaches you what does not work.</p>
 <table>
   <tr><th>Step</th><th>Example</th></tr>
   <tr><td><strong>Hypothesis</strong></td><td>"A video creative will raise CTR over a static image, because the audience is young"</td></tr>
@@ -317,15 +491,100 @@ A click is not a conversion yet — the person only reached the page; conversion
   <tr><td><strong>Decision</strong></td><td>B won (p &lt; 0.05) → keep B; it lost → write down why</td></tr>
   <tr><td><strong>New hypothesis</strong></td><td>"A video that shows the price in the first 3 seconds will raise CR"</td></tr>
 </table>
+
+<h3>The steps in detail</h3>
+<p><strong>1. Hypothesis</strong> — a testable assumption. The format of a good hypothesis:</p>
+<blockquote>"If we <strong>[change what]</strong>, <strong>[which metric]</strong> will change by <strong>[how much]</strong>, because <strong>[reason]</strong>."</blockquote>
+<ul>
+  <li>❌ Bad: "Video is better." (better at what? how will we measure it?)</li>
+  <li>✅ Good: "If we replace the static image with a video, CTR will rise from 2% to at least 2.5%, because the audience is 18–25 and responds more to video."</li>
+</ul>
+<p>The "because" part matters: if the test loses, you correct your belief about the audience.</p>
+
+<p><strong>2. Launch</strong> — the test's "contract" is written in advance:</p>
+<ul>
+  <li>variants: A = image, B = video (everything else the same: copy, audience, landing)</li>
+  <li>traffic: 50 / 50, random</li>
+  <li>budget: $500 / variant</li>
+  <li>duration: 7 days (a full week)</li>
+  <li>primary metric: CTR; secondary metric: CPA</li>
+  <li>stopping rule: no decision until the 7 days are over</li>
+</ul>
+
+<p><strong>3. Metrics</strong> — data is collected; CTR, CPA and the p-value are calculated for each variant. The decision is made on the <strong>primary metric</strong>. The secondary metric is a "guardrail": e.g. if CTR went up but CPA got much worse — clicks come in, purchases don't → that is not a win.</p>
+
+<p><strong>4. Decision</strong> — one of the 3 outcomes above. In every case <strong>the reason is written down</strong>: "B won because …" / "B lost, probably because …". These notes are the team's memory: you never repeat the same failed test.</p>
+
+<p><strong>5. New hypothesis</strong> — comes out of the result:</p>
+<ul>
+  <li>If video won → "A video that shows the price in the first 3 seconds will raise CR" (improve the winner further).</li>
+  <li>If video lost → "The problem is not the format but the message: an image that highlights the discount will raise CTR".</li>
+</ul>
+
 <p>In the job ad: "Замкнуть цикл «гипотеза — запуск — метрики — новый эксперимент»" (close the loop "hypothesis — launch — metrics — new experiment"). So the agents should spin this cycle <strong>automatically</strong>, and you are responsible for the results and the decisions.</p>
+
+<p><strong>Who does what:</strong></p>
+<table>
+  <tr><th>Agents (automatic)</th><th>You (human)</th></tr>
+  <tr><td>create variants (creative, landing, audience)</td><td>approve which hypotheses get tested</td></tr>
+  <tr><td>launch the test, split the budget</td><td>set budget and risk limits</td></tr>
+  <tr><td>collect metrics, calculate the p-value</td><td>check the result, approve the decision</td></tr>
+  <tr><td>propose the next hypothesis</td><td>own brand, legal and ethical boundaries</td></tr>
+</table>
 
 <h2>6. How it turns into a data model (for step 8)</h2>
 <pre>projects     (client / brand)
   └ experiments  (hypothesis, metric, status: draft → running → done, decision)
        └ variants    (A, B: creative, landing, audience)
             └ metrics     (per day: impressions, clicks, conversions, spend, revenue)</pre>
-<p>CPA, CTR, ROAS are <strong>not stored</strong> — they are <strong>calculated</strong> from <code>metrics</code> (raw numbers are stored, ratios are calculated).
-Money is again in <strong>cents</strong> (integer), just like in our project.</p>
+<p>Relations: one project → many experiments; one experiment → many variants (usually 2); one variant → many <code>metrics</code> rows (one per day).</p>
+
+<p><strong>What each table stores:</strong></p>
+<table>
+  <tr><th>Table</th><th>What it is</th><th>Key fields</th></tr>
+  <tr><td><code>projects</code></td><td>client / brand; everything belongs to it</td><td><code>id</code>, <code>name</code></td></tr>
+  <tr><td><code>experiments</code></td><td>one hypothesis = one experiment</td><td><code>id</code>, <code>project_id</code>, <code>hypothesis</code>, <code>primary_metric</code> (e.g. <code>ctr</code>), <code>status</code>, <code>decision</code>, <code>started_at</code>, <code>ended_at</code></td></tr>
+  <tr><td><code>variants</code></td><td>the experiment's A and B variants</td><td><code>id</code>, <code>experiment_id</code>, <code>name</code> (<code>A</code> / <code>B</code>), <code>creative</code>, <code>landing_url</code>, <code>audience</code></td></tr>
+  <tr><td><code>metrics</code></td><td>the variant's <strong>daily raw</strong> numbers</td><td><code>variant_id</code>, <code>date</code>, <code>impressions</code>, <code>clicks</code>, <code>conversions</code>, <code>spend_cents</code>, <code>revenue_cents</code></td></tr>
+</table>
+<p>In <code>metrics</code> there is <strong>one row</strong> per variant per day: (<code>variant_id</code>, <code>date</code>) must be unique — writing the same day twice would double-count the numbers.</p>
+
+<p><strong>Status flow:</strong></p>
+<ul>
+  <li><code>draft</code> — being prepared, no money spent yet</li>
+  <li><code>running</code> — traffic is flowing, <code>metrics</code> are written every day</li>
+  <li><code>done</code> — finished, <code>decision</code> is filled in (B won / A won / no difference + reason)</li>
+</ul>
+
+<p><strong>CPA, CTR, ROAS are not stored</strong> — they are <strong>calculated</strong> from <code>metrics</code> (raw numbers are stored, ratios are calculated). There are 2 reasons:</p>
+<ol>
+  <li><strong>Contradiction:</strong> if <code>clicks</code> get corrected (e.g. bot clicks removed), a stored CTR stays stale → the database holds two "truths".</li>
+  <li><strong>You can't average percentages:</strong></li>
+</ol>
+<table>
+  <tr><th>Day</th><th>Impressions</th><th>Clicks</th><th>CTR</th></tr>
+  <tr><td>1</td><td>1 000</td><td>50</td><td>5%</td></tr>
+  <tr><td>2</td><td>9 000</td><td>90</td><td>1%</td></tr>
+</table>
+<ul>
+  <li>❌ Wrong: (5% + 1%) ÷ 2 = <strong>3%</strong></li>
+  <li>✅ Right: (50 + 90) ÷ (1 000 + 9 000) = 140 ÷ 10 000 = <strong>1.4%</strong></li>
+</ul>
+<p>So always <strong>sum the raw numbers first, then divide</strong>.</p>
+
+<p><strong>Calculation example (SQL):</strong></p>
+<pre>SELECT
+  v.name,
+  SUM(m.clicks)::float        / NULLIF(SUM(m.impressions), 0)  AS ctr,
+  SUM(m.spend_cents)          / NULLIF(SUM(m.conversions), 0)  AS cpa_cents,
+  SUM(m.revenue_cents)::float / NULLIF(SUM(m.spend_cents), 0)  AS roas
+FROM variants v
+JOIN metrics m ON m.variant_id = v.id
+WHERE v.experiment_id = $1
+GROUP BY v.name;</pre>
+<p><code>NULLIF(..., 0)</code> prevents division by zero: if there are no conversions yet, CPA becomes <code>NULL</code> instead of an error.</p>
+
+<p>Money is again in <strong>cents</strong> (integer), just like in our project: $1 000 → <code>spend_cents = 100000</code>. With floats, the <code>0.1 + 0.2 ≠ 0.3</code> problem corrupts money math.</p>
 
 <h2>Remember</h2>
 <ul>
