@@ -11,13 +11,34 @@ import {
 // React Flow's own CSS. Without it, boxes and lines are not drawn correctly.
 import '@xyflow/react/dist/style.css'
 import { StartNode } from './StartNode'
+import { AudienceNode } from './AudienceNode'
+import { VideoNode } from './VideoNode'
+import { CampaignNode } from './CampaignNode'
+import { ConditionNode } from './ConditionNode'
+import { createNode, type BoxType } from './createNode'
+
+// STEP 5: one button per box type (the text on the button + which type it adds)
+const addButtons: { type: BoxType; text: string }[] = [
+  { type: 'start', text: '+ Start' },
+  { type: 'audience', text: '+ Audience' },
+  { type: 'video', text: '+ Video' },
+  { type: 'campaign', text: '+ Campaign' },
+  { type: 'condition', text: '+ Condition' },
+]
 
 // STEP 3: nodeTypes = "which component draws which box".
 // A node with type: 'start' is drawn with <StartNode>.
 // A node without `type` is drawn with React Flow's default box.
 // Keep this OUTSIDE the component: if it is created on every render,
 // React Flow thinks it changed and redraws every box (and warns you).
-const nodeTypes = { start: StartNode }
+// STEP 4: one entry per box type.
+const nodeTypes = {
+  start: StartNode,
+  audience: AudienceNode,
+  video: VideoNode,
+  campaign: CampaignNode,
+  condition: ConditionNode,
+}
 
 // A NODE is just an object: a box on the canvas.
 //   id       – unique name, so edges can point to it
@@ -27,8 +48,38 @@ const nodeTypes = { start: StartNode }
 const initialNodes: Node[] = [
   // STEP 3: `type: 'start'` → drawn by our own StartNode component
   { id: '1', type: 'start', position: { x: 0, y: 0 }, data: { label: 'Start' } },
-  { id: '2', position: { x: 0, y: 120 }, data: { label: 'Audience' } },
-  { id: '3', position: { x: 0, y: 240 }, data: { label: 'Video' } },
+  // STEP 4: every box now has a `type`, and its own kind of `data`
+  {
+    id: '2',
+    type: 'audience',
+    position: { x: 0, y: 100 },
+    data: { country: 'AZ', ageMin: 18, ageMax: 35 },
+  },
+  {
+    id: '3',
+    type: 'video',
+    position: { x: 0, y: 230 },
+    data: { prompt: '15s vertical video, hotel room tour' },
+  },
+  {
+    id: '4',
+    type: 'campaign',
+    position: { x: 0, y: 400 },
+    data: { name: 'Test campaign', dailyBudgetCents: 5000, status: 'PAUSED' },
+  },
+  { id: '5', type: 'condition', position: { x: 0, y: 540 }, data: { maxCpaCents: 2000 } },
+  {
+    id: '6',
+    type: 'campaign',
+    position: { x: -160, y: 680 },
+    data: { name: 'Scale-up campaign', dailyBudgetCents: 20000, status: 'PAUSED' },
+  },
+  {
+    id: '7',
+    type: 'video',
+    position: { x: 160, y: 680 },
+    data: { prompt: 'New creative: show the discount' },
+  },
 ]
 
 // An EDGE is just an object too: a line between two boxes.
@@ -37,6 +88,11 @@ const initialNodes: Node[] = [
 const initialEdges: Edge[] = [
   { id: 'e1-2', source: '1', target: '2' },
   { id: 'e2-3', source: '2', target: '3' },
+  { id: 'e3-4', source: '3', target: '4' },
+  { id: 'e4-5', source: '4', target: '5' },
+  // STEP 4: sourceHandle = WHICH output of box 5 the line leaves from
+  { id: 'e5-6', source: '5', sourceHandle: 'yes', target: '6', label: 'yes' },
+  { id: 'e5-7', source: '5', sourceHandle: 'no', target: '7', label: 'no' },
 ]
 
 export default function App() {
@@ -46,30 +102,55 @@ export default function App() {
   //   setNodes       – replace the list yourself (we will use it in step 5)
   //   onNodesChange  – a ready-made handler: React Flow calls it when the user
   //                    drags, selects or deletes a box, and it updates `nodes`
-  const [nodes, , onNodesChange] = useNodesState(initialNodes)
+  // STEP 5: we now also take `setNodes` (it was skipped before with the empty comma)
+  const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes)
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges)
 
   // STEP 2: called when the user drags from one box's dot and drops on another.
   // React Flow does NOT add the line itself. It tells us "connect 1 → 3"
   // (a Connection) and we add it. addEdge() gives it an id and skips duplicates.
+  // STEP 4: if the line comes from a named output ('yes' / 'no'),
+  // we also write that name on the line as its label.
   const onConnect = useCallback(
-    (connection: Connection) => setEdges((eds) => addEdge(connection, eds)),
+    (connection: Connection) => {
+      const edge = connection.sourceHandle
+        ? { ...connection, label: connection.sourceHandle }
+        : connection
+      setEdges((eds) => addEdge(edge, eds))
+    },
     [setEdges],
   )
 
+  // STEP 5: add a box = copy the old list and put one new box at the end.
+  // Same as adding an item to any list in React state.
+  function addNode(type: BoxType) {
+    setNodes((oldNodes) => [...oldNodes, createNode(type)])
+  }
+
   return (
-    // React Flow fills its parent, so the parent needs a real size.
-    <div style={{ width: '100vw', height: '100vh' }}>
-      {/* fitView: zoom so that all boxes are visible on first load */}
-      <ReactFlow
-        nodes={nodes}
-        edges={edges}
-        onNodesChange={onNodesChange}
-        onEdgesChange={onEdgesChange}
-        onConnect={onConnect}
-        nodeTypes={nodeTypes}
-        fitView
-      />
+    // STEP 5: the page is now 2 rows: toolbar on top, canvas below
+    <div className="page">
+      <div className="toolbar">
+        {addButtons.map((button) => (
+          <button key={button.type} onClick={() => addNode(button.type)}>
+            {button.text}
+          </button>
+        ))}
+      </div>
+
+      {/* React Flow fills its parent, so the parent needs a real size. */}
+      <div className="canvas">
+        {/* fitView: zoom so that all boxes are visible on first load */}
+        <ReactFlow
+          nodes={nodes}
+          edges={edges}
+          onNodesChange={onNodesChange}
+          onEdgesChange={onEdgesChange}
+          onConnect={onConnect}
+          nodeTypes={nodeTypes}
+          fitView
+        />
+      </div>
     </div>
   )
 }
