@@ -16,9 +16,9 @@ Məqsəd: BOS.pro işinin iş axınını (ticket → agent → loop → judge �
 | 5 | Gecə: `/loop` ✅ · gecə qaçışı ✅ (005 + 006 merge) · `/schedule` buludda ✅ (`ticket-summary-test`) | ✅ |
 | 5.5 | [Agent xərci və kontekst (token, sonsuz loop limiti, kontekst sıxılması)](5.5-token-istifadesi.md) | ✅ |
 | **6** | [**Backend əsasları**](6-backend.md) (bu layihənin kodu üzərində): 6.1 bir sorğunun yolu (Express → router → zod → service → Prisma → Postgres) ✅ · 6.2 Postgres + Prisma (schema, migration, EXCLUDE) ✅ · 6.3 transaction ✅ · 6.4 webhooks + outbox + retry + idempotency ✅ | ✅ |
-| **6.5** | **Supabase** (elanda var): Postgres + Auth + RLS + Realtime + Storage + Edge Functions, Neon + Prisma ilə fərqi, kiçik məşq | ⏳ **növbəti** |
-| 7 | Marketing domeni: terminlər (CPA, CTR, CPC, CPM, CR, ROAS, LTV), A/B test, dövr "hipotez → işə salma → metrik → yeni eksperiment" | ⏳ |
-| 7.1 | **Reklam API-ləri** (kodsuz, struktur): Meta Marketing API + Google Ads API — kampaniya → reklam seti → reklam; OAuth ilə hesab bağlamaq; metrik çəkmək | ⏳ |
+| 6.5 | [**Supabase**](6-backend.md#65--supabase) (elanda var): Postgres + Auth + RLS + Realtime + Storage + Edge Functions, Neon + Prisma ilə fərqi (praktik məşq → addım 8-də) | ✅ |
+| 7 | [**Marketing domeni**](7-marketing.md): terminlər (CPA, CTR, CPC, CPM, CR, ROAS, LTV), A/B test, dövr "hipotez → işə salma → metrik → yeni eksperiment" | ✅ |
+| **7.1** | **Reklam API-ləri** (kodsuz, struktur): Meta Marketing API + Google Ads API — kampaniya → reklam seti → reklam; OAuth ilə hesab bağlamaq; metrik çəkmək | ⏳ **növbəti** |
 | 7.2 | 🔴 **Vizual workflow builder: React Flow (xyflow)** — node, əlaqə, drag & drop (elanda: "визуальный конструктор воркфлоу") | ⏳ |
 | 8 | Mini Marketing OS: **OpenSpec** ilə spec (proposal → tasks) → data modeli → **workflow redaktoru** → paralel ticket-lər | ⏳ |
 | 9 | **Video OS əsasları:** asinxron AI video API-ləri (Runway, Kling, Veo: sorğu → webhook/polling ilə nəticə) + **Remotion** (React ilə video) | ⏳ |
@@ -26,7 +26,7 @@ Məqsəd: BOS.pro işinin iş axınını (ticket → agent → loop → judge �
 | 11 | **Təhlükəsizlik qaydası** `CLAUDE.md`-yə: agent prod DB-yə və `.env`/açarlara toxunmur (0.5-dəki kilid qayda kimi yazılsın) | ⏳ |
 | 12 | Bu prosesi qısa yazı kimi sənədləşdir (öz notun + LinkedIn/portfolio) | ⏳ |
 
-**Tövsiyə olunan sıra:** 5 → 7 + 7.1 → 7.2 → 6 (webhooks) → 6.5 → 8 → 9 → 10, 11, 12 yol boyu.
+**Sıra:** 0–6.5 ✅ → **7** → 7.1 → 7.2 → 8 → 9 → 10, 11, 12 yol boyu.
 
 ## Bir ticket-in tam yolu (ticket 002 nümunəsi)
 

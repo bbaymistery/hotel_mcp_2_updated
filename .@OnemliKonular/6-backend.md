@@ -8,6 +8,7 @@
 | 6.2 | Postgres + Prisma: schema, migration, `EXCLUDE` | ✅ |
 | 6.3 | Transaction | ✅ |
 | 6.4 | Webhooks + outbox + retry + idempotency | ✅ |
+| 6.5 | Supabase: Auth, RLS, Realtime, Storage, Edge Functions; Neon + Prisma ilə fərqi | ✅ |
 
 ---
 
@@ -233,3 +234,69 @@ AI video (Runway/Kling/Veo): sorğu → `job_id, processing` → webhook "hazır
 - **gedən** hadisə: outbox + retry + limit + `FAILED` → insan baxır
 
 **Yadda saxla:** outbox = xəbəri itirmə · retry + backoff + limit = inad et, sonsuz yox · idempotency = iki dəfə gəlsə də bir dəfə işlə.
+
+---
+
+## 6.5 — Supabase
+
+**Supabase = Postgres + ətrafında hazır backend** (Firebase-in SQL versiyası). Elanda: "PostgreSQL/Supabase".
+
+### İçində nə var
+| Hissə | Nə edir | Bizdə əvəzi |
+|---|---|---|
+| Database | adi Postgres | Neon |
+| Auto API | hər cədvəl üçün avtomatik REST | Express router-lər |
+| Auth | qeydiyyat, login, Google, JWT | yoxdur |
+| **RLS** | "kim hansı sətri görür" — DB-nin içində | yoxdur |
+| Realtime | DB dəyişəndə frontend dərhal bilir (WebSocket) | yoxdur |
+| Storage | fayllar (şəkil, video) | yoxdur |
+| Edge Functions | kiçik server funksiyaları (webhook qəbulu) | Express route |
+
+### Frontend-dən
+```ts
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const { data, error } = await supabase.from('experiments').select('*').eq('project_id', 'p_1');
+```
+Arada Express yoxdur → qorumanı **RLS** edir.
+
+### RLS
+```sql
+alter table experiments enable row level security;
+create policy "own projects only" on experiments for select
+  using (project_id in (select id from projects where owner_id = auth.uid()));
+```
+İstifadəçi yalnız öz layihələrinin eksperimentlərini görür. **RLS-siz Supabase = açıq qapı** (ən çox rast gəlinən xəta).
+Bizdə bu qayda Express-də olmalı idi və yoxdur (GET /api/bookings). Supabase-də DB-dədir → hansı yoldan gəlsə işləyir.
+
+### İki açar
+| Açar | Harada | RLS |
+|---|---|---|
+| `anon` | frontend, açıq ola bilər | işləyir |
+| `service_role` | yalnız server | **keçir** — hər şeyi görür/silir |
+
+`service_role` → heç vaxt frontend-ə, git-ə, agentin oxuya biləcəyi yerə (bax addım 11).
+
+### Neon + Prisma ilə fərq
+| | Bizdə | Supabase |
+|---|---|---|
+| DB | Postgres | Postgres (EXCLUDE, transaction, `FOR UPDATE` eyni işləyir) |
+| API | əllə | avtomatik + RLS |
+| Biznes məntiqi | service | server / Edge Function / SQL funksiyası (`rpc`) |
+| Migration | `prisma migrate` | `supabase migration` (SQL) və ya Prisma |
+| Test DB | Neon branch | lokal `supabase start` (Docker) / ayrıca layihə |
+
+"Ya o, ya bu" deyil: çox komanda Supabase DB + Prisma işlədir. 6.1–6.4 olduğu kimi keçərlidir.
+
+### Marketing OS-də
+| Ehtiyac | Supabase |
+|---|---|
+| `projects`, `experiments`, `variants`, `metrics` | Database |
+| Müştəri yalnız öz kampaniyasını görsün | RLS |
+| Agent kampaniyanı işə saldı → dashboard dərhal yenilənsin | Realtime |
+| Video OS videoları | Storage |
+| Meta / Runway webhook-u | Edge Function (+ 6.4 idempotency, outbox) |
+| Müştəri login | Auth |
+
+BOS.pro-nun Supabase-i necə işlətdiyini bilmirik — ilk həftə görəcəksən.
+
+**Yadda saxla:** Supabase = Postgres + API + Auth + RLS + Realtime + Storage + Edge Functions · RLS-siz açıq qapı · `service_role` agentə yox.
