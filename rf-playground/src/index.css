@@ -46,6 +46,30 @@ body {
   color: #b3261e;
 }
 
+/* STEP 9: Run button, run log, box highlight.
+   `.react-flow__node` is React Flow's outer element of every box;
+   our className ("running" / "done") is added to it. */
+.toolbar .primary {
+  border-color: #2457c5;
+  background: #2457c5;
+  color: #fff;
+}
+.toolbar button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.log {
+  padding-left: 22px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+}
+.react-flow__node.running > div {
+  box-shadow: 0 0 0 5px #f59e0b; /* orange ring: running now */
+}
+.react-flow__node.done > div {
+  box-shadow: 0 0 0 3px #1f7a3a; /* green ring: finished */
+}
+
 /* STEP 6: canvas (takes the free space) + side panel (fixed width) */
 .main {
   flex: 1;

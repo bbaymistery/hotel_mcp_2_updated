@@ -5,7 +5,7 @@ import type { Edge, Node } from '@xyflow/react'
 // The real backend would run the same kind of checks before running a workflow.
 
 // A readable name for error messages, e.g. "Test campaign #4" or "video #3f2a"
-function nameOf(node: Node): string {
+export function nameOf(node: Node): string {
   const name = node.data.name ?? node.data.label ?? node.type ?? 'node'
   return `${String(name)} #${node.id.slice(0, 4)}`
 }
@@ -41,6 +41,67 @@ export function validateWorkflow(nodes: Node[], edges: Edge[]): string[] {
   }
 
   return errors
+}
+
+/*
+ * STEP 9: in which ORDER do the boxes run?
+ *
+ * Rule: a box may run only after ALL boxes that point to it have run.
+ * (Like cooking: you can't fry the onions before you chop them.)
+ * This order is called "topological order".
+ *
+ * Condition box: we compare a FAKE CPA with the box's limit and follow only
+ * ONE output: 'yes' if CPA is below the limit, otherwise 'no'.
+ * Boxes behind the other output never run.
+ */
+export function runOrder(nodes: Node[], edges: Edge[], fakeCpaCents: number): string[] {
+  // Lines that are really "followed" from a box.
+  // Normal box: all its lines. Condition box: only the lines of the chosen output.
+  function linesFrom(id: string): Edge[] {
+    const lines = edges.filter((e) => e.source === id)
+    const node = nodes.find((n) => n.id === id)
+    if (node?.type !== 'condition') return lines
+    const branch = fakeCpaCents < Number(node.data.maxCpaCents) ? 'yes' : 'no'
+    return lines.filter((e) => e.sourceHandle === branch)
+  }
+
+  const start = nodes.find((n) => n.type === 'start')
+  if (!start) return []
+
+  // 1) Which boxes can we reach from Start by following lines?
+  const reachable = new Set<string>()
+  const toVisit = [start.id]
+  while (toVisit.length > 0) {
+    const id = toVisit.pop()
+    if (id === undefined || reachable.has(id)) continue
+    reachable.add(id)
+    for (const line of linesFrom(id)) toVisit.push(line.target)
+  }
+
+  // 2) For each reachable box: how many lines come INTO it? ("waiting count")
+  const waiting = new Map<string, number>()
+  for (const id of reachable) waiting.set(id, 0)
+  for (const id of reachable) {
+    for (const line of linesFrom(id)) {
+      waiting.set(line.target, (waiting.get(line.target) ?? 0) + 1)
+    }
+  }
+
+  // 3) Run boxes that wait for nobody. After a box runs, every box it points
+  //    to waits for one less. When that reaches 0, it is ready to run too.
+  const ready = [...reachable].filter((id) => waiting.get(id) === 0)
+  const order: string[] = []
+  while (ready.length > 0) {
+    const id = ready.shift()
+    if (id === undefined) break
+    order.push(id)
+    for (const line of linesFrom(id)) {
+      const left = (waiting.get(line.target) ?? 0) - 1
+      waiting.set(line.target, left)
+      if (left === 0) ready.push(line.target)
+    }
+  }
+  return order
 }
 
 /*

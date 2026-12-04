@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import {
   addEdge,
   ReactFlow,
@@ -17,7 +17,15 @@ import { CampaignNode } from './CampaignNode'
 import { ConditionNode } from './ConditionNode'
 import { createNode, type BoxType } from './createNode'
 import { loadWorkflow, saveWorkflow } from './storage'
-import { validateWorkflow } from './graph'
+import { nameOf, runOrder, validateWorkflow } from './graph'
+
+// STEP 9: how long each box stays highlighted, and the fake CPA that the
+// Condition box compares with its limit ($15.00 < $20.00 → 'yes' branch)
+const STEP_MS = 700
+const FAKE_CPA_CENTS = 1500
+
+// Wait `ms` milliseconds (used with `await`)
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 // STEP 5: one button per box type (the text on the button + which type it adds)
 const addButtons: { type: BoxType; text: string }[] = [
@@ -148,6 +156,7 @@ export default function App() {
     }
     setNodes(saved.nodes)
     setEdges(saved.edges)
+    setDoneIds([]) // STEP 9: clear the green "done" marks of the last run
     setMessage('Loaded from localStorage.')
   }
 
@@ -156,6 +165,7 @@ export default function App() {
   function reset() {
     setNodes(initialNodes)
     setEdges(initialEdges)
+    setDoneIds([]) // STEP 9: clear the green "done" marks of the last run
     setMessage('Reset to the demo.')
   }
 
@@ -165,9 +175,68 @@ export default function App() {
   //   [ ... ]  → checked, these problems
   const [errors, setErrors] = useState<string[] | null>(null)
 
-  function validate() {
-    setErrors(validateWorkflow(nodes, edges))
+  // STEP 9: returns the errors too, so Run can use it
+  function validate(): string[] {
+    const result = validateWorkflow(nodes, edges)
+    setErrors(result)
+    return result
   }
+
+  // STEP 9: run state
+  const [running, setRunning] = useState(false) // a run is in progress
+  const [activeId, setActiveId] = useState<string | null>(null) // box running now
+  const [doneIds, setDoneIds] = useState<string[]>([]) // boxes already finished
+  const [log, setLog] = useState<string[]>([]) // lines shown in the panel
+
+  /*
+   * STEP 9: SIMULATION ONLY — nothing real happens.
+   * In the real product the browser only SAVES the JSON and says "run it".
+   * The BACKEND runs it: it keeps a status for every box in the database
+   * (waiting → running → done / failed), waits for webhooks on slow steps
+   * (video generation can take minutes), and retries steps that fail.
+   * The screen then only READS those statuses and colors the boxes.
+   */
+  async function run() {
+    // 1) never run a broken workflow (step 8)
+    if (validate().length > 0) {
+      setLog(['Fix the validation errors first.'])
+      return
+    }
+
+    // 2) find the order
+    const order = runOrder(nodes, edges, FAKE_CPA_CENTS)
+
+    // 3) light up the boxes one by one
+    setRunning(true)
+    setDoneIds([])
+    setLog([`Run started. Fake CPA = $${(FAKE_CPA_CENTS / 100).toFixed(2)}`])
+
+    for (const id of order) {
+      const node = nodes.find((n) => n.id === id)
+      setActiveId(id)
+      setLog((old) => [...old, `▶ ${node ? nameOf(node) : id}`])
+      await sleep(STEP_MS)
+      setDoneIds((old) => [...old, id])
+    }
+
+    setActiveId(null)
+    setRunning(false)
+    setLog((old) => [...old, `✔ Done: ${order.length} of ${nodes.length} boxes ran.`])
+  }
+
+  // STEP 9: the highlight is only for the screen, so we don't put it into
+  // `nodes` state. Right before drawing, we give the running box the CSS class
+  // "running" and finished boxes the class "done". React Flow puts a node's
+  // `className` on the box's outer element.
+  const nodesToDraw = useMemo(
+    () =>
+      nodes.map((n) => {
+        if (n.id === activeId) return { ...n, className: 'running' }
+        if (doneIds.includes(n.id)) return { ...n, className: 'done' }
+        return n
+      }),
+    [nodes, activeId, doneIds],
+  )
 
   return (
     // STEP 5: the page is now 2 rows: toolbar on top, canvas below
@@ -186,6 +255,10 @@ export default function App() {
         {/* STEP 8 */}
         <span className="sep" />
         <button onClick={validate}>Validate</button>
+        {/* STEP 9: disabled while running, so you can't start two runs at once */}
+        <button className="primary" onClick={() => void run()} disabled={running}>
+          {running ? 'Running…' : 'Run (simulate)'}
+        </button>
       </div>
 
       {/* STEP 6: below the toolbar: canvas on the left, panel on the right */}
@@ -194,7 +267,7 @@ export default function App() {
         <div className="canvas">
           {/* fitView: zoom so that all boxes are visible on first load */}
           <ReactFlow
-            nodes={nodes}
+            nodes={nodesToDraw}
             edges={edges}
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}
@@ -224,6 +297,18 @@ export default function App() {
                 <li key={error}>{error}</li>
               ))}
             </ul>
+          )}
+
+          {/* STEP 9: run log */}
+          <h3>Run log</h3>
+          {log.length === 0 ? (
+            <p>Press Run.</p>
+          ) : (
+            <ol className="log">
+              {log.map((line, i) => (
+                <li key={i}>{line}</li>
+              ))}
+            </ol>
           )}
 
           <h3>

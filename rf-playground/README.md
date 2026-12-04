@@ -12,4 +12,4 @@ Run: `npm run dev`, then open the URL it prints.
 | 6 | Right panel: live JSON | a workflow is just data | ✅ |
 | 7 | Save / Load / Reset | `localStorage` | ✅ |
 | 8 | Validate | cycle + unconnected boxes (`graph.ts`) | ✅ |
-| 9 | Run (simulate) | topological order, highlight one by one | ⏳ |
+| 9 | Run (simulate) | topological order, highlight one by one | ✅ |
