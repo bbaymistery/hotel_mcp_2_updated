@@ -23,8 +23,27 @@ body {
   background: #fff;
   cursor: pointer;
 }
+/* STEP 6: canvas (takes the free space) + side panel (fixed width) */
+.main {
+  flex: 1;
+  display: flex;
+  min-height: 0; /* lets the panel scroll instead of growing the page */
+}
 .canvas {
   flex: 1;
+}
+.side {
+  width: 360px;
+  overflow: auto;
+  padding: 0 12px;
+  border-left: 1px solid #e3e1da;
+  font-size: 13px;
+}
+.side pre {
+  padding: 10px;
+  border-radius: 6px;
+  background: #f1efe8;
+  font-size: 11px;
 }
 
 /* STEP 3: our own Start box */

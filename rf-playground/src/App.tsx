@@ -138,18 +138,34 @@ export default function App() {
         ))}
       </div>
 
-      {/* React Flow fills its parent, so the parent needs a real size. */}
-      <div className="canvas">
-        {/* fitView: zoom so that all boxes are visible on first load */}
-        <ReactFlow
-          nodes={nodes}
-          edges={edges}
-          onNodesChange={onNodesChange}
-          onEdgesChange={onEdgesChange}
-          onConnect={onConnect}
-          nodeTypes={nodeTypes}
-          fitView
-        />
+      {/* STEP 6: below the toolbar: canvas on the left, panel on the right */}
+      <div className="main">
+        {/* React Flow fills its parent, so the parent needs a real size. */}
+        <div className="canvas">
+          {/* fitView: zoom so that all boxes are visible on first load */}
+          <ReactFlow
+            nodes={nodes}
+            edges={edges}
+            onNodesChange={onNodesChange}
+            onEdgesChange={onEdgesChange}
+            onConnect={onConnect}
+            nodeTypes={nodeTypes}
+            fitView
+          />
+        </div>
+
+        {/*
+          STEP 6: the SAME `nodes` and `edges` state that React Flow draws,
+          printed as text. Drag a box or type in Video and this updates live.
+          This is the whole workflow: Save (step 7) will store exactly this.
+          JSON.stringify(value, null, 2) = turn it into text with 2-space indent.
+        */}
+        <aside className="side">
+          <h3>
+            Workflow JSON ({nodes.length} nodes, {edges.length} edges)
+          </h3>
+          <pre>{JSON.stringify({ nodes, edges }, null, 2)}</pre>
+        </aside>
       </div>
     </div>
   )
