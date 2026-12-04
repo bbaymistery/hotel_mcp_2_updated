@@ -37,6 +37,15 @@ body {
   color: #1f7a3a;
 }
 
+/* STEP 8: validation result */
+.ok {
+  color: #1f7a3a;
+}
+.errors {
+  padding-left: 18px;
+  color: #b3261e;
+}
+
 /* STEP 6: canvas (takes the free space) + side panel (fixed width) */
 .main {
   flex: 1;

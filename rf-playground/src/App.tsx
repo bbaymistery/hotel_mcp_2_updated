@@ -17,6 +17,7 @@ import { CampaignNode } from './CampaignNode'
 import { ConditionNode } from './ConditionNode'
 import { createNode, type BoxType } from './createNode'
 import { loadWorkflow, saveWorkflow } from './storage'
+import { validateWorkflow } from './graph'
 
 // STEP 5: one button per box type (the text on the button + which type it adds)
 const addButtons: { type: BoxType; text: string }[] = [
@@ -158,6 +159,16 @@ export default function App() {
     setMessage('Reset to the demo.')
   }
 
+  // STEP 8: result of the last Validate.
+  //   null     → not checked yet
+  //   []       → checked, no problems
+  //   [ ... ]  → checked, these problems
+  const [errors, setErrors] = useState<string[] | null>(null)
+
+  function validate() {
+    setErrors(validateWorkflow(nodes, edges))
+  }
+
   return (
     // STEP 5: the page is now 2 rows: toolbar on top, canvas below
     <div className="page">
@@ -172,6 +183,9 @@ export default function App() {
         <button onClick={save}>Save</button>
         <button onClick={load}>Load</button>
         <button onClick={reset}>Reset</button>
+        {/* STEP 8 */}
+        <span className="sep" />
+        <button onClick={validate}>Validate</button>
       </div>
 
       {/* STEP 6: below the toolbar: canvas on the left, panel on the right */}
@@ -199,6 +213,19 @@ export default function App() {
         <aside className="side">
           {/* STEP 7: shown only when there is a message */}
           {message && <p className="message">{message}</p>}
+
+          {/* STEP 8: validation result */}
+          <h3>Validation</h3>
+          {errors === null && <p>Press Validate.</p>}
+          {errors !== null && errors.length === 0 && <p className="ok">✔ No problems.</p>}
+          {errors !== null && errors.length > 0 && (
+            <ul className="errors">
+              {errors.map((error) => (
+                <li key={error}>{error}</li>
+              ))}
+            </ul>
+          )}
+
           <h3>
             Workflow JSON ({nodes.length} nodes, {edges.length} edges)
           </h3>
