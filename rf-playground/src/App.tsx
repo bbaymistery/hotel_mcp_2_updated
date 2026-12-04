@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import {
   addEdge,
   ReactFlow,
@@ -16,6 +16,7 @@ import { VideoNode } from './VideoNode'
 import { CampaignNode } from './CampaignNode'
 import { ConditionNode } from './ConditionNode'
 import { createNode, type BoxType } from './createNode'
+import { loadWorkflow, saveWorkflow } from './storage'
 
 // STEP 5: one button per box type (the text on the button + which type it adds)
 const addButtons: { type: BoxType; text: string }[] = [
@@ -127,6 +128,36 @@ export default function App() {
     setNodes((oldNodes) => [...oldNodes, createNode(type)])
   }
 
+  // STEP 7: a short text in the panel that tells what just happened
+  const [message, setMessage] = useState('')
+
+  // Save: put the current nodes + edges into localStorage.
+  function save() {
+    saveWorkflow({ nodes, edges })
+    setMessage(`Saved: ${nodes.length} nodes, ${edges.length} edges.`)
+  }
+
+  // Load: read them back and REPLACE the current state with them.
+  // React Flow redraws by itself, because nodes/edges state changed.
+  function load() {
+    const saved = loadWorkflow()
+    if (saved === null) {
+      setMessage('Nothing saved yet.')
+      return
+    }
+    setNodes(saved.nodes)
+    setEdges(saved.edges)
+    setMessage('Loaded from localStorage.')
+  }
+
+  // Reset: go back to the demo boxes from the top of this file.
+  // (Does not touch what is saved; Load still brings that back.)
+  function reset() {
+    setNodes(initialNodes)
+    setEdges(initialEdges)
+    setMessage('Reset to the demo.')
+  }
+
   return (
     // STEP 5: the page is now 2 rows: toolbar on top, canvas below
     <div className="page">
@@ -136,6 +167,11 @@ export default function App() {
             {button.text}
           </button>
         ))}
+        {/* STEP 7 */}
+        <span className="sep" />
+        <button onClick={save}>Save</button>
+        <button onClick={load}>Load</button>
+        <button onClick={reset}>Reset</button>
       </div>
 
       {/* STEP 6: below the toolbar: canvas on the left, panel on the right */}
@@ -161,6 +197,8 @@ export default function App() {
           JSON.stringify(value, null, 2) = turn it into text with 2-space indent.
         */}
         <aside className="side">
+          {/* STEP 7: shown only when there is a message */}
+          {message && <p className="message">{message}</p>}
           <h3>
             Workflow JSON ({nodes.length} nodes, {edges.length} edges)
           </h3>

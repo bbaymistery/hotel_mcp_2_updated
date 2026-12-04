@@ -23,6 +23,20 @@ body {
   background: #fff;
   cursor: pointer;
 }
+/* STEP 7: a thin line between the add buttons and Save/Load/Reset */
+.toolbar .sep {
+  width: 1px;
+  margin: 0 6px;
+  background: #e3e1da;
+}
+.message {
+  margin: 12px 0 0;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #eaf4ec;
+  color: #1f7a3a;
+}
+
 /* STEP 6: canvas (takes the free space) + side panel (fixed width) */
 .main {
   flex: 1;
