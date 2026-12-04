@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7 — Marketing domain</title>
+<style>
+  :root { --bg:#fafaf7; --fg:#1d1d1b; --muted:#666; --accent:#2457c5; --line:#e3e1da; --code:#f1efe8; --good:#1f7a3a; --th:#f0eee6; --rule:#eaf4ec; --bar:rgba(250,250,247,.95); color-scheme: light; }
+  html[data-theme="dark"] { --bg:#16171a; --fg:#e6e4de; --muted:#9a9890; --accent:#7aa2f7; --line:#2e3036; --code:#202227; --good:#5cc98a; --th:#23252b; --rule:#1b2a21; --bar:rgba(22,23,26,.95); color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 20px 80px; }
+  h1 { font-size: 1.7rem; line-height:1.3; margin: 0 0 8px; }
+  h2 { font-size: 1.3rem; margin: 40px 0 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.08rem; margin: 28px 0 8px; color: var(--accent); }
+  a { color: var(--accent); }
+  pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; font: 14px/1.5 ui-monospace, Consolas, monospace; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; font: 0.92em ui-monospace, Consolas, monospace; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 15px; }
+  th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--th); }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
+  ul, ol { padding-left: 22px; }
+  .rule { background:var(--rule); border-left: 4px solid var(--good); padding: 10px 14px; border-radius: 6px; }
+  .bar { position: sticky; top: 0; z-index: 10; background: var(--bar); border-bottom: 1px solid var(--line); backdrop-filter: blur(4px); }
+  .bar-inner { max-width: 860px; margin: 0 auto; padding: 10px 20px; display:flex; justify-content: space-between; align-items:center; gap: 12px; }
+  .switch { display:flex; border:1px solid var(--line); border-radius: 999px; overflow:hidden; }
+  .switch button { border:0; background:transparent; padding: 6px 16px; font: 600 14px system-ui, sans-serif; cursor:pointer; color: var(--muted); }
+  .switch button[aria-pressed="true"] { background: var(--accent); color:#fff; }
+  .controls { display:flex; gap: 10px; align-items:center; }
+  .theme-btn { border:1px solid var(--line); background:transparent; color: var(--fg); border-radius: 999px; padding: 6px 12px; font: 600 14px system-ui, sans-serif; cursor:pointer; }
+  [data-lang] { display: none; }
+  body.az [data-lang="az"], body.en [data-lang="en"] { display: block; }
+</style>
+</head>
+<body class="az">
+
+<div class="bar">
+  <div class="bar-inner">
+    <a href="README.md"><span>← README-yə qayıt</span></a>
+    <div class="controls">
+      <button type="button" class="theme-btn" id="theme-btn" aria-label="Toggle dark / light">🌙</button>
+      <div class="switch" role="group" aria-label="Language">
+        <button type="button" data-set="az" aria-pressed="true">AZ</button>
+        <button type="button" data-set="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main>
+
+<!-- ===================== AZƏRBAYCAN ===================== -->
+<article data-lang="az" lang="az">
+<h1>7 — Marketing domeni: terminlər, A/B test, eksperiment dövrü</h1>
+
+<h2>1. Huni (funnel) — hər şey buradan başlayır</h2>
+<pre>Göstərilmə (impression) → Klik → Landing səhifə → Konversiya (alış / qeydiyyat / lead)
+     100 000               2 000                       50</pre>
+<p>Büdcə: <strong>$1 000</strong> · Gəlir: <strong>$3 000</strong> (50 alış × $60)</p>
+
+<h2>2. Terminlər (eyni nümunə ilə)</h2>
+<p><strong>Nümunənin rəqəmləri (hamısı bunlardan hesablanır):</strong></p>
+<table>
+  <tr><th>Rəqəm</th><th>Dəyər</th><th>Mənası</th></tr>
+  <tr><td>Xərc</td><td><strong>$1 000</strong></td><td>reklama verilən pul</td></tr>
+  <tr><td>Göstərilmə</td><td><strong>100 000</strong></td><td>reklam 100 000 dəfə ekranda göründü</td></tr>
+  <tr><td>Klik</td><td><strong>2 000</strong></td><td>2 000 nəfər reklama basdı</td></tr>
+  <tr><td>Konversiya</td><td><strong>50</strong></td><td>50 nəfər <strong>hədəf hərəkəti</strong> etdi (bu nümunədə: aldı)</td></tr>
+  <tr><td>Gəlir</td><td><strong>$3 000</strong></td><td>50 alış × $60</td></tr>
+</table>
+<p><strong>Konversiya nədir?</strong> Reklamdan <strong>istədiyin əsas hərəkət</strong>. Biznesə görə dəyişir:
+mağaza → <strong>alış</strong>, otel → <strong>rezerv</strong>, xidmət → <strong>qeydiyyat / müraciət (lead)</strong>, app → <strong>yükləmə</strong>.
+Klik hələ konversiya deyil — adam sadəcə səhifəyə gəldi; konversiya = <strong>gəlib istədiyini etdi</strong>.</p>
+
+<hr>
+
+<h3>CPM — Cost Per Mille ("1000 göstərilmənin qiyməti")</h3>
+<ul>
+  <li><strong>Düstur:</strong> xərc ÷ göstərilmə × 1000</li>
+  <li><strong>Niyə × 1000:</strong> "Mille" latınca <strong>min</strong> deməkdir. Bir göstərilmənin qiyməti çox kiçikdir ($0.01), ona görə <strong>1000-lik</strong> hesablanır.</li>
+  <li><strong>Hesab:</strong> $1 000 ÷ 100 000 = $0.01 (bir göstərilmə) → × 1000 = <strong>$10</strong></li>
+  <li><strong>Mənası:</strong> reklamı 1000 nəfərə göstərmək <strong>$10</strong>-a başa gəlir. Bahadırsa → auditoriya çox rəqabətlidir.</li>
+</ul>
+
+<h3>CTR — Click-Through Rate ("neçə faiz basdı")</h3>
+<ul>
+  <li><strong>Düstur:</strong> klik ÷ göstərilmə</li>
+  <li><strong>Hesab:</strong> 2 000 ÷ 100 000 = <strong>2%</strong></li>
+  <li><strong>Mənası:</strong> reklamı görən 100 nəfərdən 2-si basdı. Aşağıdırsa → şəkil / video / mətn cəlbedici deyil.</li>
+</ul>
+
+<h3>CPC — Cost Per Click ("bir klikin qiyməti")</h3>
+<ul>
+  <li><strong>Düstur:</strong> xərc ÷ klik</li>
+  <li><strong>Hesab:</strong> $1 000 ÷ 2 000 = <strong>$0.50</strong></li>
+  <li><strong>Mənası:</strong> saytına gələn hər adam sənə 50 sentə başa gəldi.</li>
+</ul>
+
+<h3>CR — Conversion Rate ("basanlardan neçə faizi aldı")</h3>
+<ul>
+  <li><strong>Düstur:</strong> konversiya ÷ klik</li>
+  <li><strong>Hesab:</strong> 50 ÷ 2 000 = <strong>2.5%</strong></li>
+  <li><strong>Mənası:</strong> sayta gələn 100 nəfərdən 2.5-i aldı. Aşağıdırsa → landing səhifə zəifdir (qiymət, dizayn, sürət, forma).</li>
+</ul>
+
+<h3>CPA — Cost Per Acquisition ("bir müştərinin qiyməti") ⭐ elanda var</h3>
+<ul>
+  <li><strong>Düstur:</strong> xərc ÷ konversiya</li>
+  <li><strong>Hesab:</strong> $1 000 ÷ 50 = <strong>$20</strong></li>
+  <li><strong>Mənası:</strong> hər alıcı sənə <strong>$20</strong> reklam pulu bahasına gəldi. <strong>Marketing OS-in əsas hədəfi bunu endirməkdir.</strong></li>
+</ul>
+
+<h3>ROAS — Return On Ad Spend ("reklam pulu neçə qat qayıtdı")</h3>
+<ul>
+  <li><strong>Düstur:</strong> gəlir ÷ xərc</li>
+  <li><strong>Hesab:</strong> $3 000 ÷ $1 000 = <strong>3×</strong></li>
+  <li><strong>Mənası:</strong> reklama qoyulan hər $1 → $3 gəlir gətirdi. 1×-dən aşağı → reklam pulunu belə qaytarmır.</li>
+</ul>
+
+<h3>LTV — LifeTime Value ("müştəri ömrü boyu nə qədər gətirir")</h3>
+<ul>
+  <li><strong>Düstur:</strong> müştərinin bütün alışlarının cəmi (bir il, bütün dövr)</li>
+  <li><strong>Hesab:</strong> ilk alış $60 + il ərzində təkrar alışlar $90 = <strong>$150</strong></li>
+  <li><strong>Mənası:</strong> müştəri yalnız ilk alış deyil — geri qayıdır. Ona görə ilk alışda bir az ziyan belə ola bilər, əgər LTV böyükdürsə.</li>
+</ul>
+
+<p class="rule"><strong>Qızıl qayda:</strong> <strong>LTV &gt; CPA</strong> olmalıdır. LTV $150, CPA $20 → hər müştəridən qazanırsan. CPA $200 olsa → hər müştəri ziyandır.</p>
+
+<h2>3. Ən vacib fikir: CPA-nı nə endirir?</h2>
+<p><strong>Əvvəlcə terminlər (nümunədəki rəqəmlərlə):</strong></p>
+<ul>
+  <li><strong>CPA</strong> — bir müştərinin qiyməti: xərc ÷ konversiya → $1 000 ÷ 50 = <strong>$20</strong></li>
+  <li><strong>CPM</strong> — reklamı 1000 nəfərə göstərməyin qiyməti → <strong>$10</strong></li>
+  <li><strong>CTR</strong> — reklamı görənlərin neçə faizi basdı → <strong>2%</strong> (yəni 0.02)</li>
+  <li><strong>CR</strong> — basanların neçə faizi aldı → <strong>2.5%</strong> (yəni 0.025)</li>
+</ul>
+<p>Bu dördü bir-birinə bağlıdır: CPA = CPM, CTR və CR-dən hesablanır:</p>
+<pre>CPA = CPM / (1000 × CTR × CR)        10 / (1000 × 0.02 × 0.025) = $20 ✅</pre>
+<p>CPA-nı endirmək üçün 3 rıçaq var — və <strong>elandakı agentlər məhz bunlardır</strong>:</p>
+<table>
+  <tr><th>Rıçaq</th><th>Nəyi dəyişir</th><th>Elanda kim edir</th></tr>
+  <tr><td>CPM ↓</td><td>düzgün auditoriya, targeting</td><td>"аудитории и таргетинг" agenti</td></tr>
+  <tr><td>CTR ↑</td><td>daha yaxşı şəkil / video / mətn</td><td>"креативы" + <strong>Video OS</strong></td></tr>
+  <tr><td>CR ↑</td><td>daha yaxşı landing səhifə</td><td>"лендинги" agenti</td></tr>
+</table>
+<p>Məs.: CTR 2% → 3% olsa, CPA $20 → <strong>$13.3</strong>. Heç büdcəyə toxunmadan.</p>
+
+<h2>4. A/B test</h2>
+<p><strong>Nədir:</strong> eyni anda iki variant (A və B), trafik təsadüfi yarı-yarıya bölünür, <strong>yalnız bir şey</strong> fərqlənir. Hansı yaxşıdır — rəqəm deyir.</p>
+<p><strong>Qaydalar:</strong></p>
+<ol>
+  <li><strong>Bir dəyişən:</strong> yalnız başlıq və ya yalnız video. İkisi birdən dəyişsə — nəyin işlədiyini bilmirsən.</li>
+  <li><strong>Əvvəlcədən metrik seç:</strong> "CR-ə baxacağıq" (sonra uyğun olanı seçmək = aldatmaq).</li>
+  <li><strong>Kifayət qədər data:</strong> az klikdə fərq təsadüf ola bilər.</li>
+  <li><strong>Erkən dayandırma:</strong> hər saat baxıb "B qabaqdadır, bitirdik" demək → səhv qərar (peeking).</li>
+</ol>
+<p><strong>Statistik əhəmiyyət — nümunə:</strong></p>
+<table>
+  <tr><th></th><th>Klik</th><th>Konversiya</th><th>CR</th></tr>
+  <tr><td>A</td><td>2 000</td><td>50</td><td>2.5%</td></tr>
+  <tr><td>B</td><td>2 000</td><td>70</td><td>3.5%</td></tr>
+</table>
+<p>B "+40% yaxşı" görünür. Amma hesablasaq (iki nisbət z-testi): z ≈ 1.85, <strong>p ≈ 0.06</strong> → 95% əminlik həddinə (p &lt; 0.05) <strong>çatmır</strong>. Yəni bu fərq hələ <strong>təsadüf ola bilər</strong> → testi davam etdir, daha çox data topla.</p>
+<p><strong>p-value sadə dillə:</strong> "Əslində fərq yoxdursa, bu qədər fərqi təsadüfən görmək ehtimalı." 0.05-dən kiçik → "çox güman ki, həqiqi fərqdir".</p>
+
+<h2>5. Eksperiment dövrü (pilotun məqsədi)</h2>
+<pre>Hipotez → İşə salma → Metrik → Qərar → Yeni hipotez → ...</pre>
+<table>
+  <tr><th>Addım</th><th>Nümunə</th></tr>
+  <tr><td><strong>Hipotez</strong></td><td>"Video kreativ statik şəkildən CTR-i artıracaq, çünki auditoriya gəncdir"</td></tr>
+  <tr><td><strong>İşə salma</strong></td><td>A = şəkil, B = video; büdcə $500/variant; 7 gün</td></tr>
+  <tr><td><strong>Metrik</strong></td><td>CTR, CPA; p-value</td></tr>
+  <tr><td><strong>Qərar</strong></td><td>B qazandı (p &lt; 0.05) → B-ni saxla; uduzdu → səbəbini yaz</td></tr>
+  <tr><td><strong>Yeni hipotez</strong></td><td>"İlk 3 saniyədə qiymət göstərən video CR-i artıracaq"</td></tr>
+</table>
+<p>Elanda: "Замкнуть цикл «гипотеза — запуск — метрики — новый эксперимент»". Yəni agentlər bu dövrü <strong>avtomatik</strong> fırlatmalıdır, sən isə nəticəyə və qərarlara cavabdehsən.</p>
+
+<h2>6. Data modelinə necə çevrilir (8-ci addım üçün)</h2>
+<pre>projects     (müştəri / brend)
+  └ experiments  (hipotez, metrik, status: draft → running → done, qərar)
+       └ variants    (A, B: kreativ, landing, auditoriya)
+            └ metrics     (gün üzrə: impressions, clicks, conversions, spend, revenue)</pre>
+<p>CPA, CTR, ROAS <strong>saxlanmır</strong> — <code>metrics</code>-dən <strong>hesablanır</strong> (xam rəqəmlər saxlanır, nisbətlər hesablanır).
+Pul yenə <strong>sentlə</strong> (integer), bizim layihədəki kimi.</p>
+
+<h2>Yadda saxla</h2>
+<ul>
+  <li><strong>CPA</strong> = bir müştərinin qiyməti → əsas hədəf; <strong>LTV &gt; CPA</strong> olmalıdır.</li>
+  <li>CPA-nı 3 rıçaq endirir: auditoriya (CPM), kreativ (CTR), landing (CR) — elandakı agentlər bunlardır.</li>
+  <li>A/B: bir dəyişən, əvvəlcədən metrik, kifayət qədər data, p &lt; 0.05.</li>
+  <li>Dövr: hipotez → işə salma → metrik → qərar → yeni hipotez.</li>
+</ul>
+</article>
+
+<!-- ===================== ENGLISH ===================== -->
+<article data-lang="en" lang="en">
+<h1>7 — Marketing domain: terms, A/B testing, the experiment cycle</h1>
+
+<h2>1. The funnel — everything starts here</h2>
+<pre>Impression → Click → Landing page → Conversion (purchase / sign-up / lead)
+  100 000     2 000                     50</pre>
+<p>Budget: <strong>$1 000</strong> · Revenue: <strong>$3 000</strong> (50 purchases × $60)</p>
+
+<h2>2. Terms (all with the same example)</h2>
+<p><strong>The example's numbers (everything is calculated from these):</strong></p>
+<table>
+  <tr><th>Number</th><th>Value</th><th>Meaning</th></tr>
+  <tr><td>Spend</td><td><strong>$1 000</strong></td><td>money paid for ads</td></tr>
+  <tr><td>Impressions</td><td><strong>100 000</strong></td><td>the ad appeared on screen 100 000 times</td></tr>
+  <tr><td>Clicks</td><td><strong>2 000</strong></td><td>2 000 people clicked the ad</td></tr>
+  <tr><td>Conversions</td><td><strong>50</strong></td><td>50 people did the <strong>target action</strong> (in this example: bought)</td></tr>
+  <tr><td>Revenue</td><td><strong>$3 000</strong></td><td>50 purchases × $60</td></tr>
+</table>
+<p><strong>What is a conversion?</strong> The <strong>main action you want</strong> from the ad. It depends on the business:
+shop → <strong>purchase</strong>, hotel → <strong>booking</strong>, service → <strong>sign-up / inquiry (lead)</strong>, app → <strong>install</strong>.
+A click is not a conversion yet — the person only reached the page; conversion = <strong>they came and did what you wanted</strong>.</p>
+
+<hr>
+
+<h3>CPM — Cost Per Mille ("price of 1000 impressions")</h3>
+<ul>
+  <li><strong>Formula:</strong> spend ÷ impressions × 1000</li>
+  <li><strong>Why × 1000:</strong> "Mille" is Latin for <strong>thousand</strong>. The price of a single impression is tiny ($0.01), so it is counted <strong>per 1000</strong>.</li>
+  <li><strong>Calculation:</strong> $1 000 ÷ 100 000 = $0.01 (one impression) → × 1000 = <strong>$10</strong></li>
+  <li><strong>Meaning:</strong> showing the ad to 1000 people costs <strong>$10</strong>. If it is expensive → the audience is highly competitive.</li>
+</ul>
+
+<h3>CTR — Click-Through Rate ("what percent clicked")</h3>
+<ul>
+  <li><strong>Formula:</strong> clicks ÷ impressions</li>
+  <li><strong>Calculation:</strong> 2 000 ÷ 100 000 = <strong>2%</strong></li>
+  <li><strong>Meaning:</strong> 2 out of every 100 people who saw the ad clicked. If it is low → the image / video / copy is not engaging.</li>
+</ul>
+
+<h3>CPC — Cost Per Click ("price of one click")</h3>
+<ul>
+  <li><strong>Formula:</strong> spend ÷ clicks</li>
+  <li><strong>Calculation:</strong> $1 000 ÷ 2 000 = <strong>$0.50</strong></li>
+  <li><strong>Meaning:</strong> every person who came to your site cost you 50 cents.</li>
+</ul>
+
+<h3>CR — Conversion Rate ("what percent of clickers bought")</h3>
+<ul>
+  <li><strong>Formula:</strong> conversions ÷ clicks</li>
+  <li><strong>Calculation:</strong> 50 ÷ 2 000 = <strong>2.5%</strong></li>
+  <li><strong>Meaning:</strong> 2.5 out of every 100 site visitors bought. If it is low → the landing page is weak (price, design, speed, form).</li>
+</ul>
+
+<h3>CPA — Cost Per Acquisition ("price of one customer") ⭐ in the job ad</h3>
+<ul>
+  <li><strong>Formula:</strong> spend ÷ conversions</li>
+  <li><strong>Calculation:</strong> $1 000 ÷ 50 = <strong>$20</strong></li>
+  <li><strong>Meaning:</strong> each buyer cost you <strong>$20</strong> in ad money. <strong>Lowering this is the main goal of Marketing OS.</strong></li>
+</ul>
+
+<h3>ROAS — Return On Ad Spend ("how many times the ad money came back")</h3>
+<ul>
+  <li><strong>Formula:</strong> revenue ÷ spend</li>
+  <li><strong>Calculation:</strong> $3 000 ÷ $1 000 = <strong>3×</strong></li>
+  <li><strong>Meaning:</strong> every $1 put into ads brought back $3 in revenue. Below 1× → the ads don't even earn back their cost.</li>
+</ul>
+
+<h3>LTV — LifeTime Value ("how much a customer brings over their whole lifetime")</h3>
+<ul>
+  <li><strong>Formula:</strong> the sum of all the customer's purchases (one year, or the whole period)</li>
+  <li><strong>Calculation:</strong> first purchase $60 + repeat purchases during the year $90 = <strong>$150</strong></li>
+  <li><strong>Meaning:</strong> a customer is not only the first purchase — they come back. So even a small loss on the first purchase can be fine if LTV is large.</li>
+</ul>
+
+<p class="rule"><strong>Golden rule:</strong> <strong>LTV &gt; CPA</strong> must hold. LTV $150, CPA $20 → you earn on every customer. If CPA were $200 → every customer is a loss.</p>
+
+<h2>3. The most important idea: what lowers CPA?</h2>
+<p><strong>First, the terms (with the example's numbers):</strong></p>
+<ul>
+  <li><strong>CPA</strong> — the price of one customer: spend ÷ conversions → $1 000 ÷ 50 = <strong>$20</strong></li>
+  <li><strong>CPM</strong> — the price of showing the ad to 1000 people → <strong>$10</strong></li>
+  <li><strong>CTR</strong> — what percent of people who saw the ad clicked → <strong>2%</strong> (i.e. 0.02)</li>
+  <li><strong>CR</strong> — what percent of clickers bought → <strong>2.5%</strong> (i.e. 0.025)</li>
+</ul>
+<p>These four are linked: CPA is calculated from CPM, CTR and CR:</p>
+<pre>CPA = CPM / (1000 × CTR × CR)        10 / (1000 × 0.02 × 0.025) = $20 ✅</pre>
+<p>There are 3 levers for lowering CPA — and <strong>these are exactly the agents in the job ad</strong>:</p>
+<table>
+  <tr><th>Lever</th><th>What it changes</th><th>Who does it (per the job ad)</th></tr>
+  <tr><td>CPM ↓</td><td>the right audience, targeting</td><td>"аудитории и таргетинг" (audiences &amp; targeting) agent</td></tr>
+  <tr><td>CTR ↑</td><td>better image / video / copy</td><td>"креативы" (creatives) + <strong>Video OS</strong></td></tr>
+  <tr><td>CR ↑</td><td>a better landing page</td><td>"лендинги" (landing pages) agent</td></tr>
+</table>
+<p>E.g.: if CTR goes 2% → 3%, CPA goes $20 → <strong>$13.3</strong>. Without touching the budget at all.</p>
+
+<h2>4. A/B test</h2>
+<p><strong>What it is:</strong> two variants (A and B) at the same time, traffic is split randomly 50/50, and <strong>only one thing</strong> differs. Which one is better — the numbers tell you.</p>
+<p><strong>Rules:</strong></p>
+<ol>
+  <li><strong>One variable:</strong> only the headline, or only the video. If both change at once — you don't know what worked.</li>
+  <li><strong>Pick the metric in advance:</strong> "we will look at CR" (picking whichever looks good afterwards = cheating).</li>
+  <li><strong>Enough data:</strong> with few clicks, a difference can be pure chance.</li>
+  <li><strong>Stopping early:</strong> checking every hour and saying "B is ahead, we're done" → wrong decision (peeking).</li>
+</ol>
+<p><strong>Statistical significance — example:</strong></p>
+<table>
+  <tr><th></th><th>Clicks</th><th>Conversions</th><th>CR</th></tr>
+  <tr><td>A</td><td>2 000</td><td>50</td><td>2.5%</td></tr>
+  <tr><td>B</td><td>2 000</td><td>70</td><td>3.5%</td></tr>
+</table>
+<p>B looks "+40% better". But if we calculate (two-proportion z-test): z ≈ 1.85, <strong>p ≈ 0.06</strong> → it <strong>does not reach</strong> the 95% confidence threshold (p &lt; 0.05). So this difference <strong>could still be chance</strong> → keep the test running, collect more data.</p>
+<p><strong>p-value in plain words:</strong> "If there is actually no difference, the probability of seeing a difference this big by chance." Below 0.05 → "most likely a real difference".</p>
+
+<h2>5. The experiment cycle (the pilot's goal)</h2>
+<pre>Hypothesis → Launch → Metrics → Decision → New hypothesis → ...</pre>
+<table>
+  <tr><th>Step</th><th>Example</th></tr>
+  <tr><td><strong>Hypothesis</strong></td><td>"A video creative will raise CTR over a static image, because the audience is young"</td></tr>
+  <tr><td><strong>Launch</strong></td><td>A = image, B = video; budget $500/variant; 7 days</td></tr>
+  <tr><td><strong>Metrics</strong></td><td>CTR, CPA; p-value</td></tr>
+  <tr><td><strong>Decision</strong></td><td>B won (p &lt; 0.05) → keep B; it lost → write down why</td></tr>
+  <tr><td><strong>New hypothesis</strong></td><td>"A video that shows the price in the first 3 seconds will raise CR"</td></tr>
+</table>
+<p>In the job ad: "Замкнуть цикл «гипотеза — запуск — метрики — новый эксперимент»" (close the loop "hypothesis — launch — metrics — new experiment"). So the agents should spin this cycle <strong>automatically</strong>, and you are responsible for the results and the decisions.</p>
+
+<h2>6. How it turns into a data model (for step 8)</h2>
+<pre>projects     (client / brand)
+  └ experiments  (hypothesis, metric, status: draft → running → done, decision)
+       └ variants    (A, B: creative, landing, audience)
+            └ metrics     (per day: impressions, clicks, conversions, spend, revenue)</pre>
+<p>CPA, CTR, ROAS are <strong>not stored</strong> — they are <strong>calculated</strong> from <code>metrics</code> (raw numbers are stored, ratios are calculated).
+Money is again in <strong>cents</strong> (integer), just like in our project.</p>
+
+<h2>Remember</h2>
+<ul>
+  <li><strong>CPA</strong> = the price of one customer → the main goal; <strong>LTV &gt; CPA</strong> must hold.</li>
+  <li>3 levers lower CPA: audience (CPM), creative (CTR), landing (CR) — these are the agents in the job ad.</li>
+  <li>A/B: one variable, metric chosen in advance, enough data, p &lt; 0.05.</li>
+  <li>Cycle: hypothesis → launch → metrics → decision → new hypothesis.</li>
+</ul>
+</article>
+
+</main>
+
+<script>
+  (function () {
+    var backText = { az: "← README-yə qayıt", en: "← Back to README" };
+    var backLink = document.querySelector(".bar a span");
+    var buttons = document.querySelectorAll(".switch button");
+
+    function setLang(lang) {
+      document.body.className = lang;
+      document.documentElement.lang = lang;
+      backLink.textContent = backText[lang];
+      buttons.forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b.dataset.set === lang));
+      });
+      try { localStorage.setItem("marketing-lang", lang); } catch (e) {}
+    }
+
+    buttons.forEach(function (b) {
+      b.addEventListener("click", function () { setLang(b.dataset.set); });
+    });
+
+    var saved = null;
+    try { saved = localStorage.getItem("marketing-lang"); } catch (e) {}
+    setLang(saved === "en" ? "en" : "az");
+
+    var themeBtn = document.getElementById("theme-btn");
+    function setTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      themeBtn.textContent = theme === "dark" ? "☀️" : "🌙";
+      try { localStorage.setItem("marketing-theme", theme); } catch (e) {}
+    }
+    themeBtn.addEventListener("click", function () {
+      setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+    var savedTheme = null;
+    try { savedTheme = localStorage.getItem("marketing-theme"); } catch (e) {}
+    var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    setTheme(savedTheme || (prefersDark ? "dark" : "light"));
+  })();
+</script>
+</body>
+</html>

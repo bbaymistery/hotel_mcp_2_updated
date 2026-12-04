@@ -66,6 +66,14 @@ Klik hələ konversiya deyil — adam sadəcə səhifəyə gəldi; konversiya = 
 **Qızıl qayda:** **LTV > CPA** olmalıdır. LTV $150, CPA $20 → hər müştəridən qazanırsan. CPA $200 olsa → hər müştəri ziyandır.
 
 ## 3. Ən vacib fikir: CPA-nı nə endirir?
+
+**Əvvəlcə terminlər (nümunədəki rəqəmlərlə):**
+- **CPA(Cost Per Acquisition)** — bir müştərinin qiyməti: xərc ÷ konversiya → $1 000 ÷ 50 = **$20**
+- **CPM(Cost Per Mille)** — reklamı 1000 nəfərə göstərməyin qiyməti → **$10**
+- **CTR(Click-Through Rate)** — reklamı görənlərin neçə faizi basdı → **2%** (yəni 0.02)
+- **CR(Conversion Rate)** — basanların neçə faizi aldı → **2.5%** (yəni 0.025)
+
+Bu dördü bir-birinə bağlıdır: CPA = CPM, CTR və CR-dən hesablanır:
 ```
 CPA = CPM / (1000 × CTR × CR)        10 / (1000 × 0.02 × 0.025) = $20 ✅
 ```
