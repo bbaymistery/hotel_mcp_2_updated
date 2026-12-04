@@ -18,9 +18,9 @@ Məqsəd: BOS.pro işinin iş axınını (ticket → agent → loop → judge �
 | **6** | [**Backend əsasları**](6-backend.md) (bu layihənin kodu üzərində): 6.1 bir sorğunun yolu (Express → router → zod → service → Prisma → Postgres) ✅ · 6.2 Postgres + Prisma (schema, migration, EXCLUDE) ✅ · 6.3 transaction ✅ · 6.4 webhooks + outbox + retry + idempotency ✅ | ✅ |
 | 6.5 | [**Supabase**](6-backend.md#65--supabase) (elanda var): Postgres + Auth + RLS + Realtime + Storage + Edge Functions, Neon + Prisma ilə fərqi (praktik məşq → addım 8-də) | ✅ |
 | 7 | [**Marketing domeni**](7-marketing.md): terminlər (CPA, CTR, CPC, CPM, CR, ROAS, LTV), A/B test, dövr "hipotez → işə salma → metrik → yeni eksperiment" | ✅ |
-| 7.1 | **Reklam API-ləri** (kodsuz, struktur): Meta Marketing API + Google Ads API — kampaniya → reklam seti → reklam; OAuth ilə hesab bağlamaq; metrik çəkmək — [7-marketing.md](7-marketing.md#71--reklam-api-ləri-kodsuz-yalnız-məntiq) | ✅ |
-| **7.2** | 🔴 **Vizual workflow builder: React Flow (xyflow)** — node, əlaqə, drag & drop (elanda: "визуальный конструктор воркфлоу") | ⏳ **növbəti** |
-| 8 | Mini Marketing OS: **OpenSpec** ilə spec (proposal → tasks) → data modeli → **workflow redaktoru** → paralel ticket-lər | ⏳ |
+| 7.1 | **Reklam API-ləri** (kodsuz, struktur): Meta Marketing API + Google Ads API — kampaniya → reklam seti → reklam; OAuth ilə hesab bağlamaq; metrik çəkmək — [7.1-reklam-api.md](7.1-reklam-api.md) | ✅ |
+| 7.2 | 🔴 [**Vizual workflow builder: React Flow (xyflow)**](7.2-react-flow.md) — node, əlaqə, drag & drop (elanda: "визуальный конструктор воркфлоу") | ✅ |
+| **8** | **Mini Marketing OS**: **OpenSpec** ilə spec (proposal → tasks) → data modeli → **workflow redaktoru** → paralel ticket-lər | ⏳ **növbəti** |
 | 9 | **Video OS əsasları:** asinxron AI video API-ləri (Runway, Kling, Veo: sorğu → webhook/polling ilə nəticə) + **Remotion** (React ilə video) | ⏳ |
 | 10 | **Agent observability:** hər agent qaçışının log-u (kim, nə etdi, niyə uğursuz oldu) — BOS.pro-da "Agent Insights" | ⏳ |
 | 11 | **Təhlükəsizlik qaydası** `CLAUDE.md`-yə: agent prod DB-yə və `.env`/açarlara toxunmur (0.5-dəki kilid qayda kimi yazılsın) | ⏳ |
