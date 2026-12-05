@@ -1,6 +1,6 @@
 # 11 — Təhlükəsizlik qaydası (agentlər üçün)
 
-[← README-yə qayıt](README.md) · [← 10 — Agent observability](10-agent-observability.md) · [13 — Final →](13-final.md)
+[← README-yə qayıt](README.md) · [← 10 — Agent observability](10-agent-observability.md) · [12 — Final →](12-final.md)
 
 **Nədir:** agentlər çox iş görür, amma **prod DB-yə, `.env`-ə və açarlara toxunmamalıdırlar**. Bunu yalnız "xahiş" kimi yazmaq bəs etmir, **qayda və kilid** lazımdır.
 

@@ -1,4 +1,4 @@
-# 13 — Final: hamısı bir yerdə (Marketing OS simulyasiyası + Supabase)
+# 12 — Final: hamısı bir yerdə (Marketing OS simulyasiyası + Supabase)
 
 [← README-yə qayıt](README.md) · [← 11 — Təhlükəsizlik](11-tehlukesizlik.md)
 
