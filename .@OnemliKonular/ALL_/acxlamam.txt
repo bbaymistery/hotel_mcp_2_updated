@@ -1,0 +1,32 @@
+Sənin hesabınla saytı açıb baxdım. Heç nəyi dəyişmədim, heç bir tapşırıq da işə salmadım, sadəcə ekranlara baxıb tabı bağladım. Gördüklərimə əsasən BOS.pro belə işləyir:
+
+## Ümumi məntiq
+BOS.pro əslində **"AI ilə söhbət edərək tətbiq qurmaq"** platformasıdır. Ortada bir çat pəncərəsi var. Orada **"Deliver with bos"** yazılıb, yəni AI-yə nə istədiyini yazırsan, agentlər də onu qurur. Sağ tərəfdə isə qurulan tətbiqin **canlı önizləməsi** görünür. Orada indi *"Sandbox not running"* yazılıb, yəni çatda mesaj göndərəndə önizləmə burada açılacaq.
+
+Çatın altında **model seçimi** var. Hazırda "Xiaomi MiMo 2.6 Pro · BOS Router" seçilib, rejim isə **"Build"** (qurma). Hər tapşırıq təxminən **31 CR** (kredit) xərcləyir.
+
+## Sol menyu
+| Bölmə | Nə deməkdir |
+|---|---|
+| **Elgun's BOS** | Sənin iş sahən (workspace) |
+| **New work** | Yeni iş, yəni yeni bir tətbiq və ya layihə başlatmaq |
+| **Apps** | Tətbiqlər mağazası (Store) |
+| **Operations** | **Sənin layihələrin.** Hər biri ayrıca bir iş sahəsidir. Səndə hazırda bunlar var: **Social Event Baku**, **Project Ideas**, **CRM** (iki dənə). Hər layihənin altında ona aid çatlar var. |
+| **Recent** | **Son açdığın söhbətlər və tətbiqlər.** Yanında "Operations" yazılması, onların hansı bölməyə aid olduğunu göstərir. |
+
+Yəni sadə dillə: **Operations** sənin qovluqların, **Recent** isə son baxdığın fayllardır.
+
+## Apps (Store)
+Bunlar platformaya quraşdırıla bilən hazır tətbiqlər və bağlantılardır:
+- **Fractal**: tapşırıq meneceri (task manager). Mariyanın sənə açdığı tasks.bos.pro da budur.
+- **CRM**: müştəri idarəetməsi
+- **Agent Insights**: agentlərin nə etdiyini izləmək üçün (observability)
+- **Vanguard**: test əməliyyatları, yəni agentlərin işini yoxlamaq
+- **Google Ads, Meta Ads Manager, YouGile**: xarici xidmətlərə bağlantılar
+- **1C / OData**: Rusiyada geniş istifadə olunan mühasibat sisteminə bağlantı
+
+## ⚠️ Diqqət
+Ekranda **"Out of credits"** yazılıb, balansın **0 CR**-dır. Yəni hazırda yeni tapşırıq işə sala bilməzsən. İşə başlayanda şirkət sənə kredit verəcək. Öz pulunla doldurmağına ehtiyac yoxdur.
+
+## Bu sənin işinlə necə bağlıdır?
+Sən bu platformada **Marketing OS** adlı yeni bir tətbiq quracaqsan. O da bu mağazada CRM və Fractal kimi bir "app" olacaq. İşin də, vakansiyada yazıldığı kimi, **paralel agentləri idarə edərək** bu tətbiqləri qurmaq və təkmilləşdirmək olacaq.

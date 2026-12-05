@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+.env.*
+.claude/.needs-verify
+.claude/judge-diff.patch
+.claude/settings.local.json
