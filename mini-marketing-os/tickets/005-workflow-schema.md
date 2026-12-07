@@ -32,3 +32,8 @@ The server's single source of truth for what a valid workflow is.
 - `npx vitest run tests/unit/workflow-schema.test.ts tests/unit/validate-graph.test.ts` (in `server/`)
 
 ## Follow-ups
+- The schema is strict, so raw React Flow state is rejected (400). Ticket 011 (web) must map the editor
+  state to the D3 shape before saving: keep only `id`, `type`, `position`, `data` on nodes and `id`,
+  `source`, `target`, `sourceHandle` on edges; drop `sourceHandle` when it is `null`. React Flow adds
+  e.g. `targetHandle: null`, `measured`, `selected`, `dragging`, `width`/`height` on nodes and
+  `type`/`animated` on edges. (Alternative: accept `sourceHandle: null` in the schema = spec change.)
