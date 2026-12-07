@@ -23,7 +23,7 @@ Real API yoxdur, hamısı **fake**: məqsəd məntiqi görməkdir.
 | # | Addım | Nə edirik | Önəmli Konular | Status |
 |---|---|---|---|---|
 | 0 | **Project setup** | qovluq, `CLAUDE.md`, `.claude/` (hook, `/ticket`, `/judge`, `code-reviewer`, skill-lər), `tickets/TEMPLATE.md`, `.gitignore` | — | ✅ |
-| 1 | Spec | OpenSpec ilə proposal → design → tasks → ticket-lər (**kod yox**) | 8 | ⏳ növbəti |
+| 1 | Spec | OpenSpec ilə proposal → design → tasks → ticket-lər (**kod yox**) | 8 | ✅ |
 | 2 | Data + workflow | `projects → experiments → variants → metrics`; workflow JSON-u Postgres-də (jsonb), zod ilə yoxlanır | 8 (+6, 7) | ⏳ |
 | 3 | Redaktor | rf-playground-un 5 kutusu buraya köçür, Save → API | 8 (+7.2) | ⏳ |
 | 4 | Run backend-də | topological sıra, hər kutunun statusu DB-də (pending → running → done / failed) | 8 (+6.3, 6.4) | ⏳ |
