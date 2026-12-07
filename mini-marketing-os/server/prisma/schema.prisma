@@ -1,0 +1,195 @@
+// Full MVP data model (design D2). Later tickets must not edit this file.
+// Money is integer cents. Metrics store raw numbers only; CTR / CPC / CPA / ROAS are computed.
+// Database URL lives in prisma.config.ts (Prisma 7), not here.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PrimaryMetric {
+  CPA
+  CTR
+  ROAS
+}
+
+enum ExperimentStatus {
+  DRAFT
+  RUNNING
+  DONE
+}
+
+enum RunStatus {
+  RUNNING
+  WAITING
+  DONE
+  FAILED
+}
+
+enum NodeStatus {
+  PENDING
+  RUNNING
+  WAITING
+  DONE
+  FAILED
+  SKIPPED
+}
+
+/// Campaigns are always created PAUSED; activating one is a human decision.
+enum CampaignStatus {
+  PAUSED
+  ACTIVE
+}
+
+enum VideoJobStatus {
+  QUEUED
+  SUCCEEDED
+  FAILED
+}
+
+model Project {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  experiments Experiment[]
+  workflows   Workflow[]
+
+  @@map("projects")
+}
+
+model Experiment {
+  id            String           @id @default(uuid()) @db.Uuid
+  projectId     String           @map("project_id") @db.Uuid
+  name          String
+  hypothesis    String
+  primaryMetric PrimaryMetric    @map("primary_metric")
+  status        ExperimentStatus @default(DRAFT)
+  decision      String?
+  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  project  Project   @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  variants Variant[]
+
+  @@index([projectId])
+  @@map("experiments")
+}
+
+model Variant {
+  id           String  @id @default(uuid()) @db.Uuid
+  experimentId String  @map("experiment_id") @db.Uuid
+  key          String
+  name         String
+  description  String?
+
+  experiment Experiment @relation(fields: [experimentId], references: [id], onDelete: Restrict)
+  metrics    Metric[]
+
+  @@unique([experimentId, key])
+  @@map("variants")
+}
+
+/// One row per variant per day. Raw numbers only (all >= 0, enforced by CHECK constraints in SQL).
+model Metric {
+  id           String   @id @default(uuid()) @db.Uuid
+  variantId    String   @map("variant_id") @db.Uuid
+  date         DateTime @db.Date
+  impressions  Int
+  clicks       Int
+  conversions  Int
+  spendCents   Int      @map("spend_cents")
+  revenueCents Int      @map("revenue_cents")
+
+  variant Variant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+
+  @@unique([variantId, date])
+  @@map("metrics")
+}
+
+model Workflow {
+  id        String   @id @default(uuid()) @db.Uuid
+  projectId String   @map("project_id") @db.Uuid
+  name      String
+  graph     Json     @db.JsonB
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  project Project       @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  runs    WorkflowRun[]
+
+  @@index([projectId])
+  @@map("workflows")
+}
+
+/// graph_snapshot freezes the graph at run start, so later edits do not affect the run.
+model WorkflowRun {
+  id            String    @id @default(uuid()) @db.Uuid
+  workflowId    String    @map("workflow_id") @db.Uuid
+  graphSnapshot Json      @map("graph_snapshot") @db.JsonB
+  status        RunStatus
+  errorCode     String?   @map("error_code")
+  startedAt     DateTime  @default(now()) @map("started_at") @db.Timestamptz(3)
+  finishedAt    DateTime? @map("finished_at") @db.Timestamptz(3)
+
+  workflow Workflow  @relation(fields: [workflowId], references: [id], onDelete: Restrict)
+  nodeRuns NodeRun[]
+
+  @@index([workflowId])
+  @@index([status])
+  @@map("workflow_runs")
+}
+
+model NodeRun {
+  id         String     @id @default(uuid()) @db.Uuid
+  runId      String     @map("run_id") @db.Uuid
+  nodeId     String     @map("node_id")
+  nodeType   String     @map("node_type")
+  status     NodeStatus @default(PENDING)
+  attempt    Int        @default(0)
+  output     Json?      @db.JsonB
+  errorCode  String?    @map("error_code")
+  startedAt  DateTime?  @map("started_at") @db.Timestamptz(3)
+  finishedAt DateTime?  @map("finished_at") @db.Timestamptz(3)
+
+  run       WorkflowRun @relation(fields: [runId], references: [id], onDelete: Restrict)
+  campaigns Campaign[]
+  videoJob  VideoJob?
+
+  @@unique([runId, nodeId])
+  @@map("node_runs")
+}
+
+model Campaign {
+  id                 String         @id @default(uuid()) @db.Uuid
+  nodeRunId          String         @map("node_run_id") @db.Uuid
+  providerCampaignId String         @map("provider_campaign_id")
+  name               String
+  dailyBudgetCents   Int            @map("daily_budget_cents")
+  status             CampaignStatus @default(PAUSED)
+  createdAt          DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  nodeRun NodeRun @relation(fields: [nodeRunId], references: [id], onDelete: Restrict)
+
+  @@index([nodeRunId])
+  @@map("campaigns")
+}
+
+model VideoJob {
+  id            String         @id @default(uuid()) @db.Uuid
+  nodeRunId     String         @unique @map("node_run_id") @db.Uuid
+  providerJobId String         @unique @map("provider_job_id")
+  status        VideoJobStatus @default(QUEUED)
+  videoUrl      String?        @map("video_url")
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  nodeRun NodeRun @relation(fields: [nodeRunId], references: [id], onDelete: Restrict)
+
+  @@map("video_jobs")
+}
