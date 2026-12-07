@@ -9,7 +9,7 @@ Each group = one ticket in `tickets/`. Waves (parallel groups) are listed in `ti
 
 ## 2. Web scaffold (ticket 002)
 
-- [ ] 2.1 Scaffold `web/` (Vite react-ts) with `@xyflow/react`, `/api` proxy to 3001, scripts `typecheck`, `lint`, `build`; verify all three pass
+- [x] 2.1 Scaffold `web/` (Vite react-ts) with `@xyflow/react`, `/api` proxy to 3001, scripts `typecheck`, `lint`, `build`; verify all three pass
 
 ## 3. Database schema (ticket 003)
 

@@ -5,3 +5,4 @@ dist/
 .claude/.needs-verify
 .claude/judge-diff.patch
 .claude/settings.local.json
+neetmeliyem.md
