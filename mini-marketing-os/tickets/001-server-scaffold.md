@@ -20,9 +20,9 @@ dependencies now (design D8) so no later ticket edits `package.json`.
 - Out of scope: Prisma schema (003), any business logic, `.env` (user writes it).
 
 ## Acceptance criteria (each one has a test)
-- [ ] Given the app, when `GET /health`, then `200 { ok: true }` → `server/tests/api/health.test.ts`
-- [ ] Given an unknown route, when requested, then `404` with body `{ error: { code: "NOT_FOUND" } }` → `server/tests/api/health.test.ts`
-- [ ] Given a route that throws a plain `Error("secret detail")`, when requested, then `500 { error: { code: "INTERNAL" } }` and the body contains neither the message nor a stack → `server/tests/api/health.test.ts`
+- [x] Given the app, when `GET /health`, then `200 { ok: true }` → `server/tests/api/health.test.ts`
+- [x] Given an unknown route, when requested, then `404` with body `{ error: { code: "NOT_FOUND" } }` → `server/tests/api/health.test.ts`
+- [x] Given a route that throws a plain `Error("secret detail")`, when requested, then `500 { error: { code: "INTERNAL" } }` and the body contains neither the message nor a stack → `server/tests/api/health.test.ts`
 
 ## Verify
 - `npm run typecheck --prefix server`
