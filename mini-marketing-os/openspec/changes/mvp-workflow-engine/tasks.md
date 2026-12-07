@@ -4,8 +4,8 @@ Each group = one ticket in `tickets/`. Waves (parallel groups) are listed in `ti
 
 ## 1. Server scaffold (ticket 001)
 
-- [ ] 1.1 Create `server/package.json` with ALL server dependencies (express, zod, prisma + client, vitest, supertest, tsx, typescript) and scripts `dev`, `typecheck`, `build`, `test`; verify `npm run typecheck --prefix server` passes
-- [ ] 1.2 Create `src/app.ts` with every router pre-registered from empty router files, `src/errors.ts` (AppError, all error codes, error handler), `src/server.ts`; verify `tests/api/health.test.ts` (GET /health → 200, unknown route → 404 JSON, thrown error → 500 without stack)
+- [x] 1.1 Create `server/package.json` with ALL server dependencies (express, zod, prisma + client, vitest, supertest, tsx, typescript) and scripts `dev`, `typecheck`, `build`, `test`; verify `npm run typecheck --prefix server` passes
+- [x] 1.2 Create `src/app.ts` with every router pre-registered from empty router files, `src/errors.ts` (AppError, all error codes, error handler), `src/server.ts`; verify `tests/api/health.test.ts` (GET /health → 200, unknown route → 404 JSON, thrown error → 500 without stack)
 
 ## 2. Web scaffold (ticket 002)
 
@@ -13,21 +13,21 @@ Each group = one ticket in `tickets/`. Waves (parallel groups) are listed in `ti
 
 ## 3. Database schema (ticket 003)
 
-- [ ] 3.1 Write the full Prisma schema (all tables of design D2) and `src/db/prisma.ts`; create the `init` migration with `--create-only`; verify `npx prisma validate` passes
-- [ ] 3.2 Add `tests/helpers/test-db.ts` (guard + Prisma client for DB tests only); verify `tests/unit/test-db-guard.test.ts` (missing / equal URL → refuses, no URL printed)
+- [x] 3.1 Write the full Prisma schema (all tables of design D2) and `src/db/prisma.ts`; create the `init` migration with `--create-only`; verify `npx prisma validate` passes
+- [x] 3.2 Add `tests/helpers/test-db.ts` (guard + Prisma client for DB tests only); verify `tests/unit/test-db-guard.test.ts` (missing / equal URL → refuses, no URL printed)
 
 ## 4. Computed metrics (ticket 004)
 
-- [ ] 4.1 Implement `src/domain/metrics.ts` (sum raw rows, CTR/CPC/CR/CPA/ROAS, zero → null, integer cents); verify `tests/unit/metrics.test.ts`
+- [x] 4.1 Implement `src/domain/metrics.ts` (sum raw rows, CTR/CPC/CR/CPA/ROAS, zero → null, integer cents); verify `tests/unit/metrics.test.ts`
 
 ## 5. Workflow schema and graph rules (ticket 005)
 
-- [ ] 5.1 Implement `src/workflow/workflow.schema.ts` (zod, design D3); verify `tests/unit/workflow-schema.test.ts`
-- [ ] 5.2 Implement `src/workflow/validate-graph.ts` (all graph error codes); verify `tests/unit/validate-graph.test.ts`
+- [x] 5.1 Implement `src/workflow/workflow.schema.ts` (zod, design D3); verify `tests/unit/workflow-schema.test.ts`
+- [x] 5.2 Implement `src/workflow/validate-graph.ts` (all graph error codes); verify `tests/unit/validate-graph.test.ts`
 
 ## 6. Fake providers (ticket 006)
 
-- [ ] 6.1 Implement `src/providers/ads.ts` and `src/providers/video.ts` (interfaces + deterministic fakes + "fail N times" option); verify `tests/unit/providers.test.ts`
+- [x] 6.1 Implement `src/providers/ads.ts` and `src/providers/video.ts` (interfaces + deterministic fakes + "fail N times" option); verify `tests/unit/providers.test.ts`
 
 ## 7. Experiments API (ticket 007)
 
