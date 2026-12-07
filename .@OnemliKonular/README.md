@@ -110,7 +110,7 @@ Hamısı bitəndə əlində **bir layihə** olur və 7–12-nin hamısı orada i
 
 ## Qalıqlar
 
-- Köhnə `agent/webhook` branch-i (lokal + GitHub)
+- ~~Köhnə `agent/webhook` branch-i (lokal + GitHub)~~ ✅ silindi
 - Follow-up: GET /api/bookings auth-suz, email-ləri göstərir
 - ~~error-handler 500-də `err.message` client-ə gedir~~ ✅ ticket 005 (merge)
 - Flaky test "POST /api/bookings handles idempotent replay and conflicts" → ticket 006 (gecə qaçışı gedir)

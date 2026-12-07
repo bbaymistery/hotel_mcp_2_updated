@@ -20,20 +20,54 @@ Real API yoxdur, hamısı **fake**: məqsəd məntiqi görməkdir.
 
 ## Addımlar
 
-| # | Addım | Nə edirik | Önəmli Konular | Status |
-|---|---|---|---|---|
-| 0 | **Project setup** | qovluq, `CLAUDE.md`, `.claude/` (hook, `/ticket`, `/judge`, `code-reviewer`, skill-lər), `tickets/TEMPLATE.md`, `.gitignore` | — | ✅ |
-| 1 | Spec | OpenSpec ilə proposal → design → tasks → ticket-lər (**kod yox**) | 8 | ⏳ növbəti |
-| 2 | Data + workflow | `projects → experiments → variants → metrics`; workflow JSON-u Postgres-də (jsonb), zod ilə yoxlanır | 8 (+6, 7) | ⏳ |
-| 3 | Redaktor | rf-playground-un 5 kutusu buraya köçür, Save → API | 8 (+7.2) | ⏳ |
-| 4 | Run backend-də | topological sıra, hər kutunun statusu DB-də (pending → running → done / failed) | 8 (+6.3, 6.4) | ⏳ |
-| 5 | Video kutusu | fake video API: sorğu → bir az sonra webhook ilə nəticə | 9 | ⏳ |
-| 6 | Campaign kutusu | fake reklam API: kampaniya PAUSED, gündəlik metrik, CPA → Condition qərar verir | 8 (+7, 7.1) | ⏳ |
-| 7 | Log-lar | hər qaçış: kim, nə etdi, nə qədər çəkdi, niyə uğursuz oldu | 10 | ⏳ |
-| 8 | Təhlükəsizlik | qaydalar + agent `.env` və prod DB görmür (yoxlama) | 11 | ⏳ |
-| 9 | Supabase | DB Supabase-ə köçür, connection string-i **özün** `.env`-ə yazırsan | 12 | ⏳ |
+Hər addım bir neçə **ticket**-dən ibarətdir (`tickets/NNN-*.md`). Spec: `openspec/changes/mvp-workflow-engine/`. Tam sıra: [tickets/ORDER.md](tickets/ORDER.md).
 
-Qovluq strukturunu (`server/`, `web/` və s.) **sən** qurursan. Ondan sonra `CLAUDE.md`-dəki "Commands" cədvəlini doldur.
+| # | Addım | Ticket-lər (sıra ilə; `+` = paralel) | Nəticə | Önəmli Konular | Status |
+|---|---|---|---|---|---|
+| 0 | **Project setup** | — | `CLAUDE.md`, `.claude/`, `tickets/TEMPLATE.md`, `.gitignore` | — | ✅ |
+| 1 | **Spec** | — | OpenSpec: proposal, design, 6 spec, tasks + 12 ticket (**kod yox**) | 8 | ✅ |
+| 2 | **Data + workflow** | **001** server skeleti (+ **002** web skeleti) → **003** DB schema + **004** metriklər + **005** workflow zod → 🧑 sən: `server/.env` + migration → **007** experiments API + **008** workflows API | `projects → experiments → variants → metrics` API, CPA hesabatı; workflow JSON-u Postgres-də (jsonb), zod ilə yoxlanır | 8 (+6, 7) | ⏳ **növbəti** |
+| 3 | **Redaktor** | **011** web redaktor (002 lazımdır) | rf-playground-un 5 kutusu buraya köçür, Save / Load / Validate → API | 8 (+7.2) | ⏳ |
+| 4 | **Run backend-də + Campaign** | **006** fake provider-lər → **009** run engine | Topoloji sıra, hər kutunun statusu DB-də; Campaign: fake reklam API, PAUSED, büdcə limiti, CPA → Condition yes/no | 8 (+6.3, 6.4, 7, 7.1) | ⏳ |
+| 5 | **Video kutusu** | **010** video webhook | Fake video API: sorğu → `WAITING` → webhook ilə `DONE`; idempotent, timeout | 9 | ⏳ |
+| 6 | **Run ekranda + son yoxlama** | **012** run görünüşü → 🧑 sən: əl ilə tam yoxlama (tasks 13.1) | Run bas → kutular canlı rəng dəyişir | 8 | ⏳ |
+| 7 | Log-lar | yeni spec + ticket-lər (sonra) | Hər qaçış: kim, nə etdi, nə qədər çəkdi, niyə sındı | 10 | ⏳ |
+| 8 | Təhlükəsizlik | yeni spec + ticket-lər (sonra) | Qaydalar + deny kilidləri + test DB guard | 11 | ⏳ |
+| 9 | Supabase | yeni spec + ticket-lər (sonra) | DB Supabase-ə köçür, Realtime ilə canlı status; `.env`-i **özün** yazırsan | 12 | ⏳ |
+
+### MVP və tam layihə
+
+**MVP** (Minimum Viable Product) = "işləyən ən kiçik versiya": az funksiya, amma başdan sona işləyir.
+
+| Hissə | Addımlar | Nə lazımdır | Bitəndə nə olur |
+|---|---|---|---|
+| **MVP** | 1–6 | Spec hazırdır; **12 ticket** (001–012) | Workflow çəkirsən → Save → Run → kutular canlı rəng dəyişir; fake video (webhook) və fake kampaniya (PAUSED) işləyir; Condition CPA-ya görə yes / no seçir |
+| **Tam layihə** | 7–9 | Hər biri üçün **yeni spec → yeni ticket-lər** (eyni dövr, ikinci tur) | 7: hər qaçışın log-u və "Runs" səhifəsi · 8: təhlükəsizlik qaydaları + kilidlər · 9: DB Supabase-də, Realtime ilə canlı status |
+
+Yəni: **12 ticket merge = MVP hazır**. Sonra 7 → 8 → 9 üçün spec yazırıq.
+
+Qeyd: 006 (provider-lər) yalnız 001-i gözləyir, ona görə 2-ci addımdakı 003/004/005 ilə **paralel** də açıla bilər.
+
+## Bir ticket-in yolu (bu layihədə)
+
+Bu layihənin "main"-i **`mini-marketing-os` branch-idir**. Ticket branch-ləri ondan açılır, PR-lar da ona gedir (`main`-ə yox).
+
+```powershell
+# 1. Əsas pəncərə (hotel kökü, branch: mini-marketing-os)
+git worktree add ../mmo-001 -b agent/mmo-001-server-scaffold mini-marketing-os
+code ../mmo-001/mini-marketing-os          # Claude-u həmişə mini-marketing-os qovluğunda aç
+```
+2. Worktree pəncərəsində Claude-a: `Implement tickets/001-server-scaffold.md` → Stop hook özü yoxlayır.
+3. `/judge` → tapıntıları düzəlt.
+4. Commit → push → PR (**base: `mini-marketing-os`**) → Squash and merge → Delete branch.
+5. Təmizlik (əsas pəncərə):
+```powershell
+git worktree remove ../mmo-001
+git branch -D agent/mmo-001-server-scaffold
+git pull
+```
+- DB lazım olan ticket-lərdə (007, 008, 009, 010) əvvəlcə `server/.env`-i worktree-yə **özün** köçür.
+- Paralel ticket-lər: hər birinə ayrıca worktree (`../mmo-003`, `../mmo-004` …).
 
 ## 0-cı addımda nə hazırlandı
 
@@ -53,7 +87,27 @@ Qovluq strukturunu (`server/`, `web/` və s.) **sən** qurursan. Ondan sonra `CL
 
 Götürülməyənlər: `booking-backend` və `mcp-server-engineering` skill-ləri, çünki otelə xasdır.
 
+## 1-ci addımda nə hazırlandı ✅
+
+Spec yazıldı, **kod yoxdur**. `npx @fission-ai/openspec@latest init --tools none` (v2.3.0) → `openspec validate` keçdi.
+
+| Fayl / qovluq | Nədir |
+|---|---|
+| `openspec/config.yaml` | OpenSpec ayarı (`schema: spec-driven`); qalan sətirlər yalnız nümunədir |
+| `openspec/specs/` | "Hazırda nə var" — hələ boş; change arxivlənəndə spec-lər bura köçür |
+| `openspec/changes/archive/` | Bitmiş change-lər — hələ boş |
+| `openspec/changes/mvp-workflow-engine/proposal.md` | **Niyə və nə**: MVP nə qurur, nə qurmur |
+| `…/specs/` (6 qovluq) | **Sistem nə etməlidir** (Given/When/Then): `marketing-experiments`, `workflow-definition`, `workflow-runs`, `ad-campaigns`, `video-generation`, `workflow-editor` |
+| `…/design.md` | **Necə**: 9 cədvəl, workflow JSON forması, run engine, fake provider-lər, endpoint-lər, qovluq strukturu (`server/`, `web/`), təklif olunan Commands cədvəli |
+| `…/tasks.md` | 13 qrup iş siyahısı (hər qrup = bir ticket) |
+| `…/.openspec.yaml`, `…/README.md` | Texniki etiket və bir sətirlik təsvir — oxumaq lazım deyil |
+| `tickets/001` … `012` | 12 ticket (MVP) |
+| `tickets/ORDER.md` | Ticket-lərin sırası və paralel dalğalar |
+| `assets/` | Spec-i oxuyanda verdiyim sualların izah şəkilləri |
+
+**Oxuma sırası:** proposal → specs (yuxarıdakı sıra ilə) → design → `tickets/ORDER.md`.
+
 ## Necə işləyirik
 
 - Bu qovluğu VS Code-da **ayrıca pəncərədə** aç (`code mini-marketing-os`). Hook-lar, `/ticket`, `/judge` və skill-lər yalnız Claude bu qovluqda açılanda bu layihənin ayarları ilə işləyir.
-- Bir ticket-in yolu hotel-dəki kimidir: `/ticket` → oxu → worktree → agent → Stop hook → `/judge` → merge.
+- Bir ticket-in yolu: yuxarıdakı "Bir ticket-in yolu" bölməsi (worktree → agent → Stop hook → `/judge` → PR `mini-marketing-os`-a → merge).

@@ -14,7 +14,9 @@ import { existsSync, readFileSync, writeFileSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 
 const MAX_ATTEMPTS = 3;
-const root = process.env.CLAUDE_PROJECT_DIR || process.cwd();
+// Upper-case the Windows drive letter: CLAUDE_PROJECT_DIR can be "c:\...", and Vitest run from a
+// lower-case drive cwd loads itself twice and fails every suite ("reading 'config'").
+const root = (process.env.CLAUDE_PROJECT_DIR || process.cwd()).replace(/^[a-z]:/, (d) => d.toUpperCase());
 const marker = join(root, '.claude', '.needs-verify');
 
 // Folders that may hold their own package.json (change this list when the structure is decided).
