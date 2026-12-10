@@ -8,3 +8,157 @@ body,
 body {
   font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
 }
+
+/* Toolbar on top, canvas + side panel below */
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #e3e1da;
+  background: #fafaf7;
+}
+.toolbar button,
+.toolbar input {
+  padding: 6px 10px;
+  border: 1px solid #c9c7bf;
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+}
+.toolbar button {
+  cursor: pointer;
+}
+.toolbar button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.toolbar .sep {
+  align-self: stretch;
+  width: 1px;
+  margin: 0 6px;
+  background: #e3e1da;
+}
+.toolbar .name {
+  width: 160px;
+}
+.toolbar .load-id {
+  width: 290px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+.canvas {
+  flex: 1;
+}
+.side {
+  width: 340px;
+  overflow: auto;
+  padding: 0 12px;
+  border-left: 1px solid #e3e1da;
+  font-size: 13px;
+}
+.meta {
+  color: #555;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  word-break: break-all;
+}
+.message {
+  margin: 12px 0 0;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+.message.ok {
+  background: #eaf4ec;
+  color: #1f7a3a;
+}
+.message.error {
+  background: #fbeceb;
+  color: #b3261e;
+}
+.ok {
+  color: #1f7a3a;
+}
+.errors {
+  padding-left: 18px;
+  color: #b3261e;
+}
+.errors li {
+  margin-bottom: 6px;
+}
+.errors .target {
+  color: #555;
+}
+
+/* Nodes and edges named by a server error */
+/* Dashed outline, so it differs from the Condition node's own red border */
+.react-flow__node.has-error > div {
+  outline: 3px dashed #b3261e;
+  outline-offset: 4px;
+}
+.react-flow__edge.has-error path {
+  stroke: #b3261e;
+  stroke-width: 3;
+}
+
+/* Start node */
+.start-node {
+  padding: 10px 24px;
+  border: 2px solid #1f7a3a;
+  border-radius: 999px;
+  background: #eaf4ec;
+  font-weight: 600;
+}
+
+/* Other nodes share a look; only the border color changes */
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 170px;
+  padding: 8px 10px;
+  border: 2px solid #999;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 12px;
+}
+.box label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.box input {
+  width: 90px;
+  font: inherit;
+}
+.box textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+}
+.box .hint {
+  color: #555;
+}
+.box-audience { border-color: #2457c5; }
+.box-video { border-color: #8a3ffc; width: 220px; }
+.box-campaign { border-color: #d97706; }
+.box-condition { border-color: #b3261e; }
+.yes-no {
+  display: flex;
+  justify-content: space-around;
+  color: #555;
+}
