@@ -28,9 +28,9 @@ Hər addım bir neçə **ticket**-dən ibarətdir (`tickets/NNN-*.md`). Spec: `o
 | 1 | **Spec** | — | OpenSpec: proposal, design, 6 spec, tasks + 12 ticket (**kod yox**) | 8 | ✅ |
 | 2 | **Data + workflow** | **001** server skeleti (+ **002** web skeleti) → **003** DB schema + **004** metriklər + **005** workflow zod → 🧑 sən: `server/.env` + migration → **007** experiments API + **008** workflows API | `projects → experiments → variants → metrics` API, CPA hesabatı; workflow JSON-u Postgres-də (jsonb), zod ilə yoxlanır | 8 (+6, 7) | ✅ |
 | 3 | **Redaktor** | **011** web redaktor (002 lazımdır) | rf-playground-un 5 kutusu buraya köçür, Save / Load / Validate → API | 8 (+7.2) | ✅ |
-| 4 | **Run backend-də + Campaign** | **006** fake provider-lər ✅ → **009** run engine | Topoloji sıra, hər kutunun statusu DB-də; Campaign: fake reklam API, PAUSED, büdcə limiti, CPA → Condition yes/no | 8 (+6.3, 6.4, 7, 7.1) | ⏳ **növbəti** |
-| 5 | **Video kutusu** | **010** video webhook | Fake video API: sorğu → `WAITING` → webhook ilə `DONE`; idempotent, timeout | 9 | ⏳ |
-| 6 | **Run ekranda + son yoxlama** | **012** run görünüşü → 🧑 sən: əl ilə tam yoxlama (tasks 13.1) | Run bas → kutular canlı rəng dəyişir | 8 | ⏳ |
+| 4 | **Run backend-də + Campaign** | **006** fake provider-lər ✅ → **009** run engine | Topoloji sıra, hər kutunun statusu DB-də; Campaign: fake reklam API, PAUSED, büdcə limiti, CPA → Condition yes/no | 8 (+6.3, 6.4, 7, 7.1) | ✅ |
+| 5 | **Video kutusu** | **010** video webhook | Fake video API: sorğu → `WAITING` → webhook ilə `DONE`; idempotent, timeout | 9 | ⏳ **növbəti** (012 ilə paralel) |
+| 6 | **Run ekranda + son yoxlama** | **012** run görünüşü → 🧑 sən: əl ilə tam yoxlama (tasks 13.1) | Run bas → kutular canlı rəng dəyişir | 8 | ⏳ **növbəti** (010 ilə paralel) |
 | 7 | Log-lar | yeni spec + ticket-lər (sonra) | Hər qaçış: kim, nə etdi, nə qədər çəkdi, niyə sındı | 10 | ⏳ |
 | 8 | Təhlükəsizlik | yeni spec + ticket-lər (sonra) | Qaydalar + deny kilidləri + test DB guard | 11 | ⏳ |
 | 9 | Supabase | yeni spec + ticket-lər (sonra) | DB Supabase-ə köçür, Realtime ilə canlı status; `.env`-i **özün** yazırsan | 12 | ⏳ |
@@ -142,6 +142,21 @@ Web (5173) → Server API (Express, 3001) → Prisma → Supabase Postgres
 | 011 web redaktor | #14 | rf-playground-un 5 kutusu (Start, Audience, Video, Campaign, Condition), toolbar, Save / Load / Validate → API, server xətaları ekranda |
 
 Diaqram JSON kimi bazaya yazılır və geri oxunur. Səhv qraf (`CYCLE`, `START_COUNT` …) saxlanmır, xəta ekranda göstərilir. **Hələ işə salmaq olmur**, bu 4-cü addımdır (009).
+
+## 4-cü addımda nə hazırlandı ✅
+
+| Ticket | PR | Nə verdi | Əsas fayllar |
+|---|---|---|---|
+| 006 fake provider-lər | #11 | Fake reklam və video API, "N dəfə sın" seçimi (retry-ı yoxlamaq üçün) | `server/src/providers/` |
+| 009 run engine | #18 | Workflow-u işə salır: topoloji sıra, hər kutunun statusu DB-də, 3 retry, Condition yes/no, seçilməyən qol `SKIPPED` | `server/src/runs/run-engine.ts`, `handlers.ts`, `runs.router.ts` |
+
+**Necə işləyir:** `POST /api/workflows/:id/runs` workflow-un surətini (snapshot) götürür və run yaradır. Engine kutuları bir-bir icra edir: `PENDING → RUNNING → DONE / FAILED / SKIPPED`. `GET /api/runs/:id` run-ı və hər kutunun statusunu qaytarır.
+
+**Campaign kutusu:** fake reklam API-də kampaniya həmişə `PAUSED` yaradılır, gündəlik büdcə limiti 100000 sentdir (1000 $), artıq olsa `BUDGET_CAP_EXCEEDED`. CPA hesablanır və Condition yes/no qərarını verir.
+
+**Bir run sınanda:** işləyən kutu `FAILED` olur, gözləyən (`WAITING`) qonşu kutu `FAILED RUN_FAILED` olur, başlamayanlar `SKIPPED` olur. Gec gələn nəticə nəzərə alınmır.
+
+**Testlər:** 174 ✅. Video kutusu hələ stub-dur (dərhal `DONE` olur). Əsl gözləmə və webhook 5-ci addımdadır (010).
 
 ## Necə işləyirik
 

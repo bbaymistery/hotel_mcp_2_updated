@@ -39,8 +39,8 @@ Each group = one ticket in `tickets/`. Waves (parallel groups) are listed in `ti
 
 ## 9. Run engine (ticket 009)
 
-- [ ] 9.1 Implement `runs/run-engine.ts` (create run + snapshot, topological execution, statuses, retries, skip, `resumeNode`, restart cleanup) and `runs/handlers.ts` (start, audience, campaign, condition; video stub); verify `tests/unit/run-engine.test.ts`
-- [ ] 9.2 Implement `runs.router.ts` (POST runs, GET run); verify `tests/api/runs.test.ts`
+- [x] 9.1 Implement `runs/run-engine.ts` (create run + snapshot, topological execution, statuses, retries, skip, `resumeNode`, restart cleanup) and `runs/handlers.ts` (start, audience, campaign, condition; video stub); verify `tests/unit/run-engine.test.ts`
+- [x] 9.2 Implement `runs.router.ts` (POST runs, GET run); verify `tests/api/runs.test.ts`
 
 ## 10. Video jobs and webhook (ticket 010)
 
