@@ -26,20 +26,26 @@ export function getTestPrisma(): PrismaClient {
   return testClient;
 }
 
-/** Deletes all rows, children before parents (foreign keys are onDelete: Restrict). */
+/** Every app table (Prisma @@map names). Keep in sync with prisma/schema.prisma. */
+const APP_TABLES = [
+  'video_jobs',
+  'campaigns',
+  'node_runs',
+  'workflow_runs',
+  'workflows',
+  'metrics',
+  'variants',
+  'experiments',
+  'projects',
+] as const;
+
+/**
+ * Deletes all rows with one TRUNCATE: a single statement is atomic on its own, so no transaction
+ * (one round trip; the test DB may be remote). CASCADE covers the foreign keys, so order does not matter.
+ */
 export async function resetDb(): Promise<void> {
   const db = getTestPrisma();
-  await db.$transaction([
-    db.videoJob.deleteMany(),
-    db.campaign.deleteMany(),
-    db.nodeRun.deleteMany(),
-    db.workflowRun.deleteMany(),
-    db.workflow.deleteMany(),
-    db.metric.deleteMany(),
-    db.variant.deleteMany(),
-    db.experiment.deleteMany(),
-    db.project.deleteMany(),
-  ]);
+  await db.$executeRawUnsafe(`TRUNCATE TABLE ${APP_TABLES.join(', ')} RESTART IDENTITY CASCADE`);
 }
 
 /**
