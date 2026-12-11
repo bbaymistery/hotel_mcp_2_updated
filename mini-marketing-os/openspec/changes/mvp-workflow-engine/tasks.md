@@ -31,11 +31,11 @@ Each group = one ticket in `tickets/`. Waves (parallel groups) are listed in `ti
 
 ## 7. Experiments API (ticket 007)
 
-- [ ] 7.1 Implement projects / experiments / variants / metrics upsert / report in `experiments.service.ts` + `experiments.router.ts`; verify `tests/api/experiments.test.ts`
+- [x] 7.1 Implement projects / experiments / variants / metrics upsert / report in `experiments.service.ts` + `experiments.router.ts`; verify `tests/api/experiments.test.ts`
 
 ## 8. Workflows API (ticket 008)
 
-- [ ] 8.1 Implement validate / create / load / replace in `workflows.service.ts` + `workflows.router.ts`; verify `tests/api/workflows.test.ts`
+- [x] 8.1 Implement validate / create / load / replace in `workflows.service.ts` + `workflows.router.ts`; verify `tests/api/workflows.test.ts`
 
 ## 9. Run engine (ticket 009)
 
@@ -48,7 +48,7 @@ Each group = one ticket in `tickets/`. Waves (parallel groups) are listed in `ti
 
 ## 11. Web editor (ticket 011)
 
-- [ ] 11.1 Copy the 5 node components from `rf-playground`, toolbar, save / load / validate through `web/src/api.ts`, show server errors; verify `typecheck`, `lint`, `build` and the manual check in the ticket
+- [x] 11.1 Copy the 5 node components from `rf-playground`, toolbar, save / load / validate through `web/src/api.ts`, show server errors; verify `typecheck`, `lint`, `build` and the manual check in the ticket
 
 ## 12. Web run view (ticket 012)
 

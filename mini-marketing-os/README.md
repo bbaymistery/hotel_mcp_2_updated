@@ -26,9 +26,9 @@ Hər addım bir neçə **ticket**-dən ibarətdir (`tickets/NNN-*.md`). Spec: `o
 |---|---|---|---|---|---|
 | 0 | **Project setup** | — | `CLAUDE.md`, `.claude/`, `tickets/TEMPLATE.md`, `.gitignore` | — | ✅ |
 | 1 | **Spec** | — | OpenSpec: proposal, design, 6 spec, tasks + 12 ticket (**kod yox**) | 8 | ✅ |
-| 2 | **Data + workflow** | **001** server skeleti (+ **002** web skeleti) → **003** DB schema + **004** metriklər + **005** workflow zod → 🧑 sən: `server/.env` + migration → **007** experiments API + **008** workflows API | `projects → experiments → variants → metrics` API, CPA hesabatı; workflow JSON-u Postgres-də (jsonb), zod ilə yoxlanır | 8 (+6, 7) | ⏳ **növbəti** |
-| 3 | **Redaktor** | **011** web redaktor (002 lazımdır) | rf-playground-un 5 kutusu buraya köçür, Save / Load / Validate → API | 8 (+7.2) | ⏳ |
-| 4 | **Run backend-də + Campaign** | **006** fake provider-lər → **009** run engine | Topoloji sıra, hər kutunun statusu DB-də; Campaign: fake reklam API, PAUSED, büdcə limiti, CPA → Condition yes/no | 8 (+6.3, 6.4, 7, 7.1) | ⏳ |
+| 2 | **Data + workflow** | **001** server skeleti (+ **002** web skeleti) → **003** DB schema + **004** metriklər + **005** workflow zod → 🧑 sən: `server/.env` + migration → **007** experiments API + **008** workflows API | `projects → experiments → variants → metrics` API, CPA hesabatı; workflow JSON-u Postgres-də (jsonb), zod ilə yoxlanır | 8 (+6, 7) | ✅ |
+| 3 | **Redaktor** | **011** web redaktor (002 lazımdır) | rf-playground-un 5 kutusu buraya köçür, Save / Load / Validate → API | 8 (+7.2) | ✅ |
+| 4 | **Run backend-də + Campaign** | **006** fake provider-lər ✅ → **009** run engine | Topoloji sıra, hər kutunun statusu DB-də; Campaign: fake reklam API, PAUSED, büdcə limiti, CPA → Condition yes/no | 8 (+6.3, 6.4, 7, 7.1) | ⏳ **növbəti** |
 | 5 | **Video kutusu** | **010** video webhook | Fake video API: sorğu → `WAITING` → webhook ilə `DONE`; idempotent, timeout | 9 | ⏳ |
 | 6 | **Run ekranda + son yoxlama** | **012** run görünüşü → 🧑 sən: əl ilə tam yoxlama (tasks 13.1) | Run bas → kutular canlı rəng dəyişir | 8 | ⏳ |
 | 7 | Log-lar | yeni spec + ticket-lər (sonra) | Hər qaçış: kim, nə etdi, nə qədər çəkdi, niyə sındı | 10 | ⏳ |
@@ -106,6 +106,42 @@ Spec yazıldı, **kod yoxdur**. `npx @fission-ai/openspec@latest init --tools no
 | `assets/` | Spec-i oxuyanda verdiyim sualların izah şəkilləri |
 
 **Oxuma sırası:** proposal → specs (yuxarıdakı sıra ilə) → design → `tickets/ORDER.md`.
+
+## 2-ci addımda nə hazırlandı ✅
+
+Backend + baza işləyir: data Supabase Postgres-ə yazılır və oxunur.
+
+```
+Web (5173) → Server API (Express, 3001) → Prisma → Supabase Postgres
+```
+
+| Ticket | PR | Nə verdi | Əsas fayllar |
+|---|---|---|---|
+| 001 server skeleti | #8 | Express, xəta formatı, bütün router-lər öncədən qeydiyyatda | `server/src/app.ts`, `errors.ts`, `server.ts` |
+| 002 web skeleti | #13 | Vite + React + `@xyflow/react`, `/api` proxy | `web/` |
+| 003 DB schema | #12 | 9 cədvəl, `init` migration, test DB guard | `server/prisma/`, `tests/helpers/test-db.ts` |
+| 004 metriklər | #9 | CTR / CPC / CR / CPA / ROAS hesablanır, saxlanmır; 0 → `null` | `server/src/domain/metrics.ts` |
+| 005 workflow zod | #10 | Workflow JSON yoxlaması + qraf qaydaları (`START_COUNT`, `CYCLE`, `UNREACHABLE` …) | `server/src/workflow/` |
+| 006 fake provider-lər | #11 | Fake reklam və video API (4-cü addım üçün, öncədən hazır) | `server/src/providers/` |
+| 007 experiments API | #17 | project → experiment → variant → gündəlik metrika, hesabat | `experiments.router.ts`, `experiments.service.ts` |
+| 008 workflows API | #16 | Workflow-u yoxla / yarat / yüklə / əvəz et (jsonb) | `workflows.router.ts`, `workflows.service.ts` |
+
+**Baza (🧑 sən qurdun):** Supabase `mmo-dev` (`DATABASE_URL`) və `mmo-test-eu` (`TEST_DATABASE_URL`), ikisi də Mumbai, Session pooler. URL-lər yalnız `server/.env`-dədir. Migration hər ikisinə yüklənib.
+
+**Testlər:** 12 fayl, 156 test ✅ (`npm test --prefix server`).
+
+**Yolda öyrəndiklərimiz:**
+- Bakıdan Supabase-ə hər sorğu təxminən 300 ms çəkir (region dəyişmək kömək etmədi). Ona görə `resetDb()` bir `TRUNCATE ... CASCADE` ilə işləyir (transaction-sız), test faylları isə bir-bir işləyir (`fileParallelism: false`).
+- Paralel worktree-lər eyni test bazasını paylaşanda testlər bir-birini pozur. Gələcəkdə hər worktree üçün ayrıca test DB və ya lokal Postgres lazımdır.
+- Supabase-də **Direct** URL IPv6-dır və bizdə işləmir. Həmişə **Session pooler** işlədilir.
+
+## 3-cü addımda nə hazırlandı ✅
+
+| Ticket | PR | Nə verdi |
+|---|---|---|
+| 011 web redaktor | #14 | rf-playground-un 5 kutusu (Start, Audience, Video, Campaign, Condition), toolbar, Save / Load / Validate → API, server xətaları ekranda |
+
+Diaqram JSON kimi bazaya yazılır və geri oxunur. Səhv qraf (`CYCLE`, `START_COUNT` …) saxlanmır, xəta ekranda göstərilir. **Hələ işə salmaq olmur**, bu 4-cü addımdır (009).
 
 ## Necə işləyirik
 
